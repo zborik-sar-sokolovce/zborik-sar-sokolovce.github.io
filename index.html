@@ -203,8 +203,7 @@
     box-shadow:0 1px 2px rgba(0,0,0,.25);
   }
   body.chords-on .switch{background:var(--chord-ink);}
-  .chord-size{display:none;gap:4px;flex:0 0 auto;}
-  body.chords-on .chord-size{display:flex;}
+  .chord-size{display:flex;gap:4px;flex:0 0 auto;}
   .chord-size button{
     font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
     font-weight:700;
@@ -285,6 +284,7 @@
     color:var(--capo-ink);
   }
   .columns{
+    font-size:calc(1rem * var(--text-scale,1)); /* A−/A+ zväčší text aj akordy */
     columns:2;
     column-gap:40px;
   }
@@ -294,7 +294,7 @@
   }
   .line{
     margin-bottom:2px;
-    font-size:0.98rem;
+    font-size:0.98em;
     line-height:1.32;
     color:var(--ink);
     padding-top:0;
@@ -317,7 +317,7 @@
     color:var(--chord-ink);
     font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
     font-weight:700;
-    font-size:calc(0.68rem * var(--chord-scale,1));
+    font-size:0.69em;
     line-height:1.3;
     padding:.09em .55em;
     border-radius:.45em;
@@ -363,6 +363,8 @@
   .seg .chord{position:static;top:auto;left:auto;align-self:flex-start;margin-bottom:2px;}
   .chord.ghost{visibility:hidden;padding:.09em 0;}
   .w{display:inline-flex;vertical-align:bottom;} /* časti slova rozdeleného akordom – nesmú sa zalomiť */
+  /* bez akordov je text obyčajný riadok – inak by sa zalomil celý úsek po ďalší akord (osamotené „Môj“) */
+  body:not(.chords-on) .seg,body:not(.chords-on) .w{display:inline;}
   body.chords-on .line{padding-top:0;}
   body.chords-on .line.instr{padding-top:0;}
   /* refrén a bridge: podfarbený blok s pruhom vľavo, sloha bez pozadia */
@@ -375,13 +377,13 @@
     padding:8px 12px 10px 14px;
   }
   .section.bridge{background:var(--bridge-bg);border-left-color:var(--bridge-bar);}
-  .line.label{font-size:0.78rem;color:var(--ink);margin-bottom:4px;}
+  .line.label{font-size:0.78em;color:var(--ink);margin-bottom:4px;}
   .section.chorus .line.label{color:var(--chorus-ink);}
   .section.bridge .line.label{color:var(--bridge-ink);}
   /* samotné {chorus} (zopakuj refrén) = len nadpis, nech je blok nízky */
   .section .line.label:only-child{margin-bottom:0;}
   .chord{font-style:normal;} /* kurzíva len pre text refrénu/bridge, akordy rovné */
-  .line.comment{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:0.72rem;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;}
+  .line.comment{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:0.72em;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;}
   .line.label{font-style:normal;}
   .error{padding:20px;color:#b00020;font-family:-apple-system,sans-serif;}
 
@@ -457,8 +459,8 @@
       Akordy
     </label>
     <div class="chord-size" id="chordSize">
-      <button type="button" data-step="-1" aria-label="Zmenšiť akordy">A−</button>
-      <button type="button" data-step="1" aria-label="Zväčšiť akordy">A+</button>
+      <button type="button" data-step="-1" aria-label="Zmenšiť text">A−</button>
+      <button type="button" data-step="1" aria-label="Zväčšiť text">A+</button>
     </div>
   </div>
 
@@ -871,11 +873,11 @@ var ChordPro = (function(){
   var q=null; try{ q=new URLSearchParams(location.search).get('akordy'); }catch(e){}
   if(q!==null ? q==='1' : store('spevnik:chords')==='1') document.body.classList.add('chords-on');
 
-  /* veľkosť akordov: A− / A+ */
-  var SIZES=[1,1.25,1.5,1.8,2.2], sizeEl=document.getElementById('chordSize');
+  /* veľkosť textu piesne (aj akordov): A− / A+ */
+  var SIZES=[1,1.15,1.3,1.5,1.75,2], sizeEl=document.getElementById('chordSize');
   var size=parseInt(store('spevnik:chordsize'),10); if(!(size>=0&&size<SIZES.length)) size=0;
   function applySize(){
-    document.documentElement.style.setProperty('--chord-scale',SIZES[size]);
+    document.documentElement.style.setProperty('--text-scale',SIZES[size]);
     sizeEl.children[0].disabled=(size===0); sizeEl.children[1].disabled=(size===SIZES.length-1);
   }
   sizeEl.addEventListener('click',function(e){
