@@ -1,0 +1,2 @@
+# GitHub Pages zverejní len index.html; zdroje sú len v repozitári
+exclude: [piesne, udalosti, pdf, README.md]
