@@ -258,6 +258,11 @@
     align-items:center;
   }
   .meta span{display:inline-flex;align-items:center;gap:5px;}
+  /* nenápadný odkaz pod názvom – pri speve má vynikať text a akordy */
+  .yt-row{flex-basis:100%;margin-top:-10px;}
+  .yt{font:.75rem -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink-soft);text-decoration:none;}
+  .yt:hover{text-decoration:underline;}
+  @media print{.yt-row{display:none;}}
   .key-row{
     margin:0 0 16px;
     display:none;
@@ -482,7 +487,7 @@ var ChordPro = (function(){
     sov:'start_of_verse',eov:'end_of_verse',colb:'column_break'};
 
   function parse(text){
-    var song={meta:{title:'',artist:'',album:'',composer:'',tag:'',capo:'',comments:[],hidden:false},blocks:[]};
+    var song={meta:{title:'',artist:'',album:'',composer:'',tag:'',capo:'',youtube:'',comments:[],hidden:false},blocks:[]};
     var sec=null, env=null, label=null, seenLyric=false, headerDone=false;
     function close(){ if(sec && sec.lines.length) song.blocks.push(sec); sec=null; }
     function open(){ if(!sec){ sec={type:'section',env:env,label:label,lines:[]}; label=null; } return sec; }
@@ -494,6 +499,7 @@ var ChordPro = (function(){
       if(d){
         var n=d[1].toLowerCase(); n=ALIAS[n]||n; var v=d[2];
         if(n==='title'||n==='artist'||n==='album'||n==='composer'||n==='tag'||n==='capo'||n==='key') song.meta[n]=v;
+        else if(n==='youtube'||n==='x_youtube') song.meta.youtube=v;
         else if(n==='x_hidden') song.meta.hidden=(v===''||v==='1'||v==='true');
         else if(n==='comment'){
           if(!seenLyric && !headerDone) song.meta.comments.push(v);
@@ -590,6 +596,8 @@ var ChordPro = (function(){
     if(m.composer) meta.push('<span>✍️ '+esc(m.composer)+'</span>');
     if(m.tag) meta.push('<span>🏷 '+esc(m.tag)+'</span>');
     m.comments.forEach(function(c){meta.push('<span>'+esc(c)+'</span>');});
+    /* len http(s) odkaz – iný zápis (napr. javascript:) sa nezobrazí */
+    var yt=/^https?:\/\//i.test(m.youtube)?'<div class="yt-row"><a class="yt" href="'+esc(m.youtube).replace(/"/g,'&quot;')+'" target="_blank" rel="noopener">▶ Nahrávka</a></div>':'';
     var keyRow=m.capo?'<div class="key-chip capo-chip">Capo '+esc(m.capo)+'</div>':'';
     var body=song.blocks.map(function(b){
       if(b.type==='break') return '<hr class="divider">';
@@ -597,7 +605,7 @@ var ChordPro = (function(){
         (b.label?'<div class="line comment label">'+esc(b.label)+'</div>':'')+b.lines.map(function(l,i){return renderLine(l,isInstr(b.lines[i+1]));}).join('')+'</div>';
     }).join('');
     return '<div class="song" id="'+id+'"><header><h1>'+esc(m.title||'Bez názvu')+'</h1>'+
-      (meta.length?'<div class="meta">'+meta.join('')+'</div>':'')+'</header>'+
+      (meta.length?'<div class="meta">'+meta.join('')+'</div>':'')+yt+'</header>'+
       (keyRow?'<div class="key-row">'+keyRow+'</div>':'')+
       '<div class="columns">'+body+'</div></div>';
   }
@@ -611,7 +619,7 @@ var ChordPro = (function(){
   var listEl=document.getElementById('songList'), pageEl=document.getElementById('page');
   var searchEl=document.getElementById('search'), titleEl=document.getElementById('currentTitle');
   var menuBtn=document.getElementById('menuBtn');
-  var SITE_TITLE='Zborík SAR Sokolovce'; /* názov v lište na úvodnej stránke */
+  var SITE_TITLE='Zborík Šar. Sokolovce'; /* názov v lište na úvodnej stránke */
   var songs=[], events=[], songIdx={}, evIdx={}, route=null, ctx=null;
   var tab=store('spevnik:tab')==='events'?'events':'songs';
   var viewEl=null, ctxEl=null;

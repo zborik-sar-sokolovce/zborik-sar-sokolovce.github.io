@@ -84,6 +84,7 @@ Akord je `[X]` priamo pred slabikou/slovom, nad ktorým sa má zobraziť.
 |---|---|
 | `{title: ...}` | názov (zoznam piesní, lišta, nadpis aj adresa `#nazov-piesne`) |
 | `{key: E}` | tónina, zobrazí sa v playliste udalosti |
+| `{youtube: https://...}` | nenápadný odkaz „▶ Nahrávka“ pod nadpisom, otvorí video v novom okne |
 | `{artist:}` `{album:}` `{composer:}` `{tag:}` | meta riadok pod nadpisom (🎤 💿 ✍️ 🏷) |
 | `{capo: 2}` | odznak "Capo 2" pod nadpisom (len pri zapnutých akordoch) |
 | `{comment: ...}` hneď pod `{title}` (bez prázdneho riadku) | poznámka v meta riadku (napr. `orig. in A`) |
