@@ -405,13 +405,17 @@
   .ev-date{font:600 .8rem -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--chord-ink);}
   .ev-title{display:inline-block;margin:2px 0 4px;font:700 1.1rem -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);text-decoration:none;}
   .ev-note{font-size:.9rem;color:var(--ink-soft);margin:2px 0 6px;}
-  .playlist{list-style:none;margin:6px 0 0;padding:0;}
-  .playlist li{padding:5px 0 5px 14px;font-size:1rem;}
-  .playlist li.part{padding:10px 0 0;font:700 .7rem -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;}
-  .playlist li.part:first-child{padding-top:2px;}
-  .playlist a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule);}
-  .playlist .key{margin-left:8px;font:600 .72rem -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink-soft);}
-  .playlist .missing{color:var(--ink-soft);font-style:italic;}
+  /* playlist: časť omše = farebný nadpis s čiarou, pieseň = výrazný riadok na ťuknutie */
+  .playlist{list-style:none;margin:8px 0 0;padding:0;}
+  .playlist li{margin:0;padding:0;}
+  .playlist li.part{margin:18px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--chorus-bar);font:700 .75rem -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--chorus-ink);text-transform:uppercase;letter-spacing:.06em;}
+  .playlist li.part:first-child{margin-top:4px;}
+  .pl-song{display:flex;align-items:center;gap:10px;margin:6px 0;padding:12px 14px;border-radius:10px;background:var(--key-bg);color:var(--ink);text-decoration:none;font:600 1rem -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+  .pl-song:hover{background:var(--chord-bg);}
+  .pl-song .t{flex:1;min-width:0;}
+  .pl-song .key{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--chord-bg);color:var(--chord-ink);}
+  .pl-song .go{font-size:1.3rem;line-height:1;color:var(--ink-soft);}
+  .playlist .missing{margin:6px 0;padding:12px 14px;border:1px dashed var(--rule);border-radius:10px;color:var(--ink-soft);font-style:italic;}
   .past-list{list-style:none;margin:0;padding:0;}
   .past-list a{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none;}
   .past-list .d{font:.8rem -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink-soft);white-space:nowrap;}
@@ -734,8 +738,8 @@ var ChordPro = (function(){
     return '<ul class="playlist">'+e.items.map(function(it,i){
       var head=it.part!==last&&it.part?'<li class="part">'+esc(it.part)+'</li>':''; last=it.part;
       if(!it.song) return head+'<li class="missing">'+esc(it.ref)+' (pieseň sa nenašla)</li>';
-      return head+'<li><a href="#'+it.song.id+'" data-ev="'+e.id+'" data-pos="'+i+'">'+esc(it.song.title)+'</a>'+
-        (it.song.song.meta.key?'<span class="key">'+esc(it.song.song.meta.key)+'</span>':'')+'</li>';
+      return head+'<li><a class="pl-song" href="#'+it.song.id+'" data-ev="'+e.id+'" data-pos="'+i+'"><span class="t">'+esc(it.song.title)+'</span>'+
+        (it.song.song.meta.key?'<span class="key">'+esc(it.song.song.meta.key)+'</span>':'')+'<span class="go" aria-hidden="true">›</span></a></li>';
     }).join('')+'</ul>';
   }
   function evHead(e){
