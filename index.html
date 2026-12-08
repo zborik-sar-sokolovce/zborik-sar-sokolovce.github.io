@@ -627,18 +627,30 @@ var ChordPro = (function(){
     try{ history.replaceState(null,'','#'+id); }catch(e){}
   }
 
+  // URL #nazov-piesne (bez diakritiky); staré odkazy #s7 stále fungujú
+  function resolve(h){
+    try{ h=decodeURIComponent(h||''); }catch(e){}
+    if(!h) return null;
+    var x=songs.filter(function(s){return s.id===h||s.old===h;})[0];
+    return x?x.id:null;
+  }
+  window.addEventListener('hashchange',function(){ var id=resolve(location.hash.slice(1)); if(id&&id!==current) show(id); });
+
   load().then(function(files){
+    var used={};
     songs=files.map(function(f,i){
       var song=ChordPro.parse(f.text), title=song.meta.title||'Bez názvu', lines=[];
       song.blocks.forEach(function(b){ if(b.type==='section') b.lines.forEach(function(l){
         var t=l.text.replace(/\[[^\]]*\]/g,'').replace(/\s+/g,' ').trim();
         if(l.kind==='lyric'&&t) lines.push({text:t,key:fold(t)});
       }); });
-      return {id:'s'+(i+1),song:song,title:title,titleKey:fold(title),lines:lines};
+      var base=fold(title).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'piesen', id=base, n=2;
+      while(used[id]) id=base+'-'+(n++);
+      used[id]=1;
+      return {id:id,old:'s'+(i+1),song:song,title:title,titleKey:fold(title),lines:lines};
     }).filter(function(x){return !x.song.meta.hidden;});
     pageEl.innerHTML=songs.map(function(x){return ChordPro.renderSong(x.song,x.id);}).join('');
-    var want=(location.hash||'').slice(1)||store('spevnik:last');
-    show(songs.some(function(x){return x.id===want;})?want:(songs[0]&&songs[0].id));
+    show(resolve((location.hash||'').slice(1))||resolve(store('spevnik:last'))||(songs[0]&&songs[0].id));
     renderList();
   }).catch(function(e){ pageEl.innerHTML='<div class="error">'+ChordPro.renderLine({kind:'lyric',text:String(e.message||e)})+'</div>'; });
 
