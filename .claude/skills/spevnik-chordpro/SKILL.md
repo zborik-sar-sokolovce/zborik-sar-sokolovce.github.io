@@ -90,7 +90,7 @@ Akord je `[X]` priamo pred slabikou/slovom, nad ktorým sa má zobraziť.
 | `{comment: ...}` hneď pod `{title}` (bez prázdneho riadku) | poznámka v meta riadku (napr. `orig. in A`) |
 | `{comment: ...}` po prázdnom riadku | malý popisok sekcie (napr. Predohra); ak po ňom nasleduje riadok len s akordmi, skrýva sa spolu s ním, keď sú akordy vypnuté |
 | prázdny riadok | nová sekcia (medzera, nelámu sa naprieč stĺpcami) |
-| `{start_of_chorus}` / `{end_of_chorus}` | odsadená kurzívna sekcia (rovnako `bridge`, `verse`...) |
+| `{start_of_chorus}` / `{end_of_chorus}` | podfarbený blok s pruhom vľavo (`bridge` modrý; `verse` bez pozadia) |
 | `{start_of_verse: 1.}`, `{start_of_chorus: Ref.}`, `{start_of_bridge: Bridge}` | popisok sa zobrazí ako malý nadpis nad sekciou (čísla slôh/„Ref.“ nepíš do textu) |
 | `{chorus}` / `{chorus: Ref.}` | „zopakuj refrén“ – len malý nadpis (predvolene `Ref.`), bez textu |
 | `{column_break}` | vynúti začiatok nového stĺpca na desktope (na mobile sa ignoruje) |
