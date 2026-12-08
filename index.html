@@ -380,6 +380,45 @@
   .line.label{font-style:normal;}
   .error{padding:20px;color:#b00020;font-family:-apple-system,sans-serif;}
 
+  /* --- menu: záložky Piesne / Udalosti --- */
+  .ui{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+  .home-link{display:block;margin:0 0 10px;padding:6px 2px;color:var(--ink);text-decoration:none;font-weight:600;font-size:.9rem;}
+  .tabs{display:flex;gap:3px;margin:0 0 10px;padding:3px;background:var(--tab-bg);border-radius:10px;}
+  .tabs button{flex:1;border:none;background:none;padding:8px;border-radius:8px;font:600 .9rem -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink-soft);cursor:pointer;}
+  .tabs button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.15);}
+  .song-list .group{padding:12px 12px 4px;font:700 .7rem -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;}
+  .song-link.past{color:var(--ink-soft);}
+  body:not(.on-song) .chord-toggle,body:not(.on-song) .chord-size{display:none;}
+  .current-title{cursor:pointer;}
+
+  /* --- úvod a udalosti --- */
+  .view{display:none;max-width:720px;}
+  .view.active{display:block;}
+  .view h1{margin-bottom:18px;}
+  .view h2{font:700 .75rem -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;margin:26px 0 10px;}
+  .ev-card{border:1px solid var(--rule);border-radius:12px;padding:14px 16px;margin-bottom:12px;}
+  .ev-date{font:600 .8rem -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--chord-ink);}
+  .ev-title{display:inline-block;margin:2px 0 4px;font:700 1.1rem -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);text-decoration:none;}
+  .ev-note{font-size:.9rem;color:var(--ink-soft);margin:2px 0 6px;}
+  .playlist{list-style:none;margin:6px 0 0;padding:0;}
+  .playlist li{padding:5px 0 5px 14px;font-size:1rem;}
+  .playlist li.part{padding:10px 0 0;font:700 .7rem -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;}
+  .playlist li.part:first-child{padding-top:2px;}
+  .playlist a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule);}
+  .playlist .key{margin-left:8px;font:600 .72rem -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink-soft);}
+  .playlist .missing{color:var(--ink-soft);font-style:italic;}
+  .past-list{list-style:none;margin:0;padding:0;}
+  .past-list a{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none;}
+  .past-list .d{font:.8rem -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink-soft);white-space:nowrap;}
+  .empty-note{color:var(--ink-soft);font-size:.95rem;}
+  .ctx-bar{display:none;align-items:center;gap:6px;margin:0 0 14px;padding:6px 8px;background:var(--key-bg);border-radius:10px;font:600 .85rem -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+  body.on-song .ctx-bar.active{display:flex;}
+  .ctx-bar a{color:var(--ink);text-decoration:none;padding:4px 8px;border-radius:7px;}
+  .ctx-bar .ev{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .ctx-bar .pos{color:var(--ink-soft);font-weight:400;}
+  .ctx-bar .nav{background:var(--paper);min-width:34px;text-align:center;}
+  .ctx-bar .nav.off{visibility:hidden;}
+
   /* --- tlač / PDF: len aktívna pieseň, bez lišty, vždy svetlé farby --- */
   @page{margin:14mm 12mm;}
   @media print{
@@ -389,7 +428,7 @@
       --chorus-bg:#f4efe2; --chorus-bar:#c9a961; --chorus-ink:#7a5f22; --bridge-bg:#e9eef6; --bridge-bar:#7d97c2; --bridge-ink:#3d5683;
     }
     body{padding:0;}
-    .controlbar,.drawer,.drawer-backdrop{display:none;}
+    .controlbar,.drawer,.drawer-backdrop,.ctx-bar{display:none !important;}
     .page{max-width:none;padding:0;}
     .chord,.key-chip,.section{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
     .section{break-inside:avoid;}
@@ -415,9 +454,14 @@
   </div>
 
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <nav class="drawer" id="drawer" aria-label="Piesne">
+  <nav class="drawer" id="drawer" aria-label="Menu">
     <div class="drawer-head">
-      <input type="search" class="search" id="search" placeholder="Hľadať názov alebo text…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Hľadať pieseň">
+      <a class="home-link ui" href="#" id="homeLink">← Úvod</a>
+      <div class="tabs" id="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="songs">Piesne</button>
+        <button type="button" role="tab" data-tab="events">Udalosti</button>
+      </div>
+      <input type="search" class="search" id="search" placeholder="Hľadať názov alebo text…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Hľadať">
     </div>
     <ul class="song-list" id="songList"></ul>
   </nav>
@@ -427,6 +471,7 @@
 <script>
 /* Build skript nahradí null nižšie dátami piesní (samostatný spevnik.html). */
 window.SONGS_DATA = [{"file": "01-dovolit-ti-chcem.cho", "text": "{title: Dovoliť ti chcem}\n{artist: K:MUSIC}\n{album: Dôverujem ti}\n{capo: 5}\n\n[F]Dovoliť ti chcem zmocniť [Am]sa ma\n[F]kráčať s tebou hneď [Am]bez prestania\n\n[F]Dávam ti moje srdce\n[G]pulzuje nový [Am]život vo mne\n[C]Áno, bežím za [Em]tebou\n\n[F]Dovoliť ti chcem [Am]zmocniť sa [G]ma\n[F]kráčať s tebou [Am]hneď bez [G]prestania\n\n[Am]Ja nechcem len stáť\n[F]chcem sa hýbať v rytme [C]tvojho srdca\n[Em]načúvať ti viac\n[Am]Ja nechcem len stáť\n[F]chcem sa hýbať v rytme [C]tvojho srdca\n[Em]Môj život si ty\n"}, {"file": "02-duchu-svaty-si-tu-vitany.cho", "text": "{title: Duchu Svätý, si tu vítaný}\n{artist: GodKnows}\n{album: Ako v nebi, tak i na zemi}\n\n[D]Nič ma neláka viac\nako bližšie [G]stáť\nNič sa nevyrovná\ntomu, čo si [D]nám dal\ntvojej [G]blízkosti\n\n[D]Ja poznám a viem\ntvoja láska [G]je liek\nv nej slobodný som\na hanby [D]už niet\nv tvojej [G]blízkosti\n\n[D]Duchu Svätý, si tu vítaný\npríď, [G]vtiahni nás\ntam, kde [Em]tróniš ty\n[D]Tvoja sláva prichádza dnes\ns túžbou k nám\nZaplav [G]láskou k tebe\n[Em]naše srdcia, [D]Kráľ\n"}, {"file": "03-prudi-k-nam.cho", "text": "{title: Prúdi k nám}\n\n[Em]Nech prúdi k nám, [C]prúdi k nám,\n[G]moc Tvojej lásky a [D]slávy.\n[Em]Nech prúdi k nám, [C]prúdi k nám,\n[G]moc Tvojej lásky a [D]slávy.\n"}, {"file": "04-ti-co-su-smadni.cho", "text": "{title: Tí, čo sú smädní}\n{artist: Rieka Života}\n{album: Dávam všetko}\n\n[C][F]\n[C]Duchu Svätý, [F]príď\n\nTí, čo sú [C]smädní, [G]zoslabnutí\nnech nájdu [F]prameň\na [Dm]ponoria [C/E]srdcia [F]v ňom\n[C]Smútok a bolesť sa odplaví z [Em]nás\nna vlnách [F]lásky\nvoláme [Dm]z [C/E]hĺbky [F]zas\n"}, {"file": "05-vyvysujem-teba-pane.cho", "text": "{title: Vyvyšujem teba, Pane}\n{composer: O. Pinkner}\n{tag: prijímanie, adorácia, cez rok}\n{comment: (orig. in A)}\n{capo: 4}\n\n[G]Vyvyšujem teba, Pane,\n[D]nad týmto [Cmaj7]dňom.\n[G]Vyvyšujem teba, Pane,\n[D]nad každým [Cmaj7]človekom.\n[G]Vyvyšujem teba, Pane,\n[D]nad všetkým, čo stvorené [Cmaj7]je.\n[G]Vyvyšujem teba, Pane,\n[D]nad svojím [Cmaj7]životom.\n\n{start_of_chorus: Ref.}\n[G]Vyvyšujem tvoje meno\n[D]nad každé [C]meno. 4x\n{end_of_chorus}\n"}, {"file": "06-oceany.cho", "text": "{title: Oceány}\n{comment: English: Oceans}\n{comment: Where Feet May Fail}\n\n[Am]Pozývaš ma [G/B]do [C]neznáma\nprechádzať [G]sa po [F]vodách\n[Am]Tam ťa nájdem [G/B]napriek [C]búrkam\nzvládnem [G]stáť na [F]hlbinách\n\n[F]Na Teba [C]Ježiš [G]zavolám,\n[F]ku Tebe svoj [C]zrak [G]upieram,\n[F]Len Tvoja [C]náruč pokoj [G]dá,\nTvojim som a Ty [F]si [G]môj\n[Am][G/B][C][G][F]\n\n[Am]Milosťou ma [G/B]chrániš v [C]búrkach\ns [G]istotou ma [F]sprevádzaš\n[Am]Napriek môjmu [G/B]strachu z [C]pádov\nviesť ma [G]smieš, Ty [F]nezlyháš\n\n[Am]Zaveď ma na miesta [F]bezhraničnej viery\n[C]budem kráčať nad vodami [G]tam kam ma zavoláš\n[Am]Vezmi hlbšie, než sa [F]odvažujem prosiť\n[C]len v Tvojej [G]prítomnosti moja viera narastá\n"}, {"file": "07-nech-nas-chrani.cho", "text": "{title: Nech nás chráni}\n\n{comment: Predohra}\n[G] [A] [C] [D]\n\n{start_of_verse: 1.}\nNaša [G]pomoc a ochrana,\nzornica [A]rána, prvý lúč,\n[C]snežienka dobrej správy o [D]prísľube jari.\nMôj [G]lásky prístav, ukáž mi Krista nech [A]viem, kadiaľ ísť\n[C]Mária plná viery, [D]dávam sa celý.\n{end_of_verse}\n\n{start_of_chorus: Ref.}\nNech nás [G]chráni, do neba [Em]túžby srdca nosí,\n[C]každý večer odovzdane [D]prosím.\nNech nás [G]chráni, na ceste [Em]nástrah tohto sveta,\nMária, zhliadni na svoje dieťa.\n{end_of_chorus}\n\n{start_of_verse: 2.}\nZo [G]všetkých jediná žena, vyvo[A]lená pre spásy plán,\n[C]bezpečný domov, [D]ostaň vždy so mnou.\nMária [G]prosíme vrúcne aby dostali [A]slabí silu a útechu,\no [C]pomoc volám, chráň nás [D]v každodenný čas.\n{end_of_verse}\n\n{chorus: Ref.}\n\n{start_of_bridge: Bridge}\n[Em]Kráľovná Pokoja, Príbytok hoden cti - [C]oroduj za nás\n[Em]Ruža tajomná, Sídlo múdrosti - [C]oroduj za nás\n[Em]Matka nádeje, Brána do neba - oroduj za nás\n[Em]Svätá Mária prosíme Teba - oroduj, oroduj za nás\n{end_of_bridge}\n\n{chorus: Ref.}"}, {"file": "08-vzdy-je-s-nami-ta.cho", "text": "{title: Vždy je s nami tá}\n{composer: M. Čekovský st., E. Čekovská st.}\n{tag: mariánske, záver, cez rok}\n\n{start_of_verse: 1.}\n[C]Vždy je s nami tá,\nčo viem, že [F]ľúbi\n[Dm]moje srdce, [G]ruky, moju [C]tvár. [G7]\n[C]Vždy je blízko tá,\nčo viem, že [F]chráni\n[Dm]každý úsmev, [G]čo mi život [C]dal. [G7]\n{end_of_verse}\n\n{start_of_verse: 2.}\n[C]Spojme svoje hlasy\nv jednu [F]pieseň,\n[Dm]ktorá všetkým [G]srdcia [C]otvorí. [G7]\n[C]Silu viery mladosť\nnaša [F]nesie\n[Dm]a s ňou naše [G]pevné [C]názory. [G7]\n{end_of_verse}\n\n{start_of_chorus: Ref.}\n[C]Ty nás vítaš\nv chráme plnom [F]lásky\n[Dm]na tom tvojom [G]tichom [C]nádvorí. [G7]\n[C]Čakáme ťa [C7]každú chvíľu,\n[F]prosíme ťa,\n[Fm]daj nám silu, [C]Mária,\n[E]ty naša [Am]Kráľ[D]ovná,\n[C]Mária, [G]ty naša [C]Kráľovná.\n{end_of_chorus}"}, {"file": "09-medzugorsky-ruzenec.cho", "text": "{title: Medžugorský ruženec}\n{capo: 2}\n\n[C]Ave ave, [Am]ave [Dm]Mária. [G]\n[C]Ave ave, [Am]ave [Dm]Mária. [G] [C]\n\n[C]Magnificat, [F]Magnificat [G] [C]\n[C]Magnificat [F]anima mea Dominum [G] [C]\n[C]Magnificat, [F]Magnificat [G] [Am]\n[C]Magnificat [F]anima mea [G] [C]\n"}];
+window.EVENTS_DATA = [{"file": "2026-12-08-neposkvrnene-pocatie.txt", "text": "{title: Nepoškvrnené počatie Preblahoslavenej Panny Márie}\n{date: 2026-12-08}\n\nPrijímanie:\nNech nás chráni\n"}];
 
 /* ===== ChordPro parser + renderer (čisté funkcie, bez DOM) ===== */
 var ChordPro = (function(){
@@ -448,7 +493,7 @@ var ChordPro = (function(){
       var d=line.match(/^\s*\{\s*([A-Za-z_]+)\s*:?\s*(.*?)\s*\}\s*$/);
       if(d){
         var n=d[1].toLowerCase(); n=ALIAS[n]||n; var v=d[2];
-        if(n==='title'||n==='artist'||n==='album'||n==='composer'||n==='tag'||n==='capo') song.meta[n]=v;
+        if(n==='title'||n==='artist'||n==='album'||n==='composer'||n==='tag'||n==='capo'||n==='key') song.meta[n]=v;
         else if(n==='x_hidden') song.meta.hidden=(v===''||v==='1'||v==='true');
         else if(n==='comment'){
           if(!seenLyric && !headerDone) song.meta.comments.push(v);
@@ -566,15 +611,49 @@ var ChordPro = (function(){
   var listEl=document.getElementById('songList'), pageEl=document.getElementById('page');
   var searchEl=document.getElementById('search'), titleEl=document.getElementById('currentTitle');
   var menuBtn=document.getElementById('menuBtn');
-  var songs=[], current=null;
+  var SITE_TITLE='Zborík SAR Sokolovce'; /* názov v lište na úvodnej stránke */
+  var songs=[], events=[], songIdx={}, evIdx={}, route=null, ctx=null;
+  var tab=store('spevnik:tab')==='events'?'events':'songs';
+  var viewEl=null, ctxEl=null;
   function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null;} }
-  function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   /* bez diakritiky a veľkých písmen: "Kráľovná" -> "kralovna" */
-  function fold(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+  function fold(t){return String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();}
+  function slug(t){return fold(t).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');}
+  function pad(n){return (n<10?'0':'')+n;}
+  function today(){var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+  var DAYS=['nedeľa','pondelok','utorok','streda','štvrtok','piatok','sobota'];
+  function fmtDate(iso,short){
+    var p=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||''); if(!p) return iso||'bez dátumu';
+    var d=new Date(+p[1],p[2]-1,+p[3]), s=(+p[3])+'. '+(+p[2])+'. '+p[1];
+    return short?s:DAYS[d.getDay()]+' '+s;
+  }
 
   function load(){
     if(window.SONGS_DATA) return Promise.resolve(window.SONGS_DATA);
     return Promise.reject(new Error('Piesne nie sú vložené. Spusti: java .claude/skills/spevnik-chordpro/scripts/Build.java (alebo --serve)'));
+  }
+
+  /* udalosť: {title:}, {date: RRRR-MM-DD}, voliteľne {time:} a {comment:};
+     "Prijímanie:" (alebo {part: Prijímanie}) začne časť omše, pod ňou pieseň na riadok */
+  function parseEvent(f){
+    var ev={title:'',date:'',time:'',notes:[],items:[]}, part='';
+    f.text.replace(/\r/g,'').split('\n').forEach(function(raw){
+      var l=raw.trim(); if(!l||l[0]==='#') return;
+      var d=l.match(/^\{\s*([A-Za-z_]+)\s*:?\s*(.*?)\s*\}$/);
+      if(d){
+        var k=d[1].toLowerCase(), v=d[2];
+        if(k==='title'||k==='t') ev.title=v; else if(k==='date') ev.date=v;
+        else if(k==='time') ev.time=v; else if(k==='comment'||k==='c') ev.notes.push(v);
+        else if(k==='part') part=v;
+        return;
+      }
+      if(/:$/.test(l)){ part=l.slice(0,-1).trim(); return; }
+      var ref=l.replace(/^\d+[.)]\s+/,'').replace(/^[-*•]\s*/,'');
+      ev.items.push({part:part,ref:ref,song:songIdx[slug(ref.replace(/\.(cho|chopro|crd|pro)$/i,''))]||null});
+    });
+    if(!ev.title) ev.title=f.file.replace(/\.[^.]+$/,'');
+    return ev;
   }
 
   function setMenu(open){
@@ -586,6 +665,15 @@ var ChordPro = (function(){
       /* na mobile by fokus hneď vysunul klávesnicu cez zoznam – fokusuj len s myšou */
       if(window.matchMedia&&matchMedia('(pointer:fine)').matches) searchEl.focus();
     } else searchEl.blur();
+  }
+
+  function setTab(t){
+    tab=t; store('spevnik:tab',t);
+    document.querySelectorAll('#tabs button').forEach(function(b){
+      var on=b.dataset.tab===t; b.classList.toggle('on',on); b.setAttribute('aria-selected',on?'true':'false');
+    });
+    searchEl.placeholder=t==='songs'?'Hľadať názov alebo text…':'Hľadať udalosť…';
+    searchEl.value=''; renderList();
   }
 
   /* všetky slová hľadania musia byť v názve alebo v texte; zhody v názve idú prvé */
@@ -608,33 +696,112 @@ var ChordPro = (function(){
     return inTitle.concat(inText);
   }
 
+  function upcoming(){ var t=today(); return events.filter(function(e){return e.date>=t;}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;}); }
+  function past(){ var t=today(); return events.filter(function(e){return !(e.date>=t);}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;}); }
+
   function renderList(){
-    var res=matches(searchEl.value);
-    listEl.innerHTML=res.length?res.map(function(r){
-      return '<li><a class="song-link'+(r.x.id===current?' active':'')+'" href="#'+r.x.id+'" data-song="'+r.x.id+'">'+
-        esc(r.x.title)+(r.hit?'<span class="hit">… '+esc(r.hit)+'</span>':'')+'</a></li>';
-    }).join(''):'<li class="empty">Nič sa nenašlo</li>';
+    var cur=route&&route.type==='song'?route.id:null, curEv=route&&route.type==='event'?route.ev.id:null;
+    if(tab==='songs'){
+      var res=matches(searchEl.value);
+      listEl.innerHTML=res.length?res.map(function(r){
+        return '<li><a class="song-link'+(r.x.id===cur?' active':'')+'" href="#'+r.x.id+'">'+
+          esc(r.x.title)+(r.hit?'<span class="hit">… '+esc(r.hit)+'</span>':'')+'</a></li>';
+      }).join(''):'<li class="empty">Nič sa nenašlo</li>';
+      return;
+    }
+    var words=fold(searchEl.value).trim().split(/\s+/).filter(Boolean);
+    function ok(e){ var k=fold(e.title+' '+fmtDate(e.date)+' '+e.date); return words.every(function(w){return k.indexOf(w)>=0;}); }
+    function item(e,isPast){
+      return '<li><a class="song-link'+(isPast?' past':'')+(e.id===curEv?' active':'')+'" href="#udalost/'+e.id+'">'+esc(e.title)+
+        '<span class="hit">'+esc(fmtDate(e.date))+(e.time?' · '+esc(e.time):'')+'</span></a></li>';
+    }
+    var up=upcoming().filter(ok), ps=past().filter(ok), h='';
+    if(up.length) h+='<li class="group">Najbližšie</li>'+up.map(function(e){return item(e,false);}).join('');
+    if(ps.length) h+='<li class="group">Minulé</li>'+ps.map(function(e){return item(e,true);}).join('');
+    listEl.innerHTML=h||'<li class="empty">'+(events.length?'Nič sa nenašlo':'Zatiaľ žiadne udalosti')+'</li>';
   }
 
-  function show(id){
-    current=id;
-    var x=songs.filter(function(s){return s.id===id;})[0];
-    titleEl.textContent=x?x.title:'';
-    document.querySelectorAll('.song').forEach(function(s){s.classList.toggle('active',s.id===id);});
-    listEl.querySelectorAll('.song-link').forEach(function(a){a.classList.toggle('active',a.dataset.song===id);});
-    window.scrollTo({top:0,behavior:'instant'});
-    store('spevnik:last',id);
-    try{ history.replaceState(null,'','#'+id); }catch(e){}
+  function playlist(e){
+    var last=null;
+    return '<ul class="playlist">'+e.items.map(function(it,i){
+      var head=it.part!==last&&it.part?'<li class="part">'+esc(it.part)+'</li>':''; last=it.part;
+      if(!it.song) return head+'<li class="missing">'+esc(it.ref)+' (pieseň sa nenašla)</li>';
+      return head+'<li><a href="#'+it.song.id+'" data-ev="'+e.id+'" data-pos="'+i+'">'+esc(it.song.title)+'</a>'+
+        (it.song.song.meta.key?'<span class="key">'+esc(it.song.song.meta.key)+'</span>':'')+'</li>';
+    }).join('')+'</ul>';
+  }
+  function evHead(e){
+    return '<div class="ev-date">'+esc(fmtDate(e.date))+(e.time?' · '+esc(e.time):'')+'</div>';
+  }
+  function notes(e){ return e.notes.map(function(n){return '<div class="ev-note">'+esc(n)+'</div>';}).join(''); }
+
+  function homeHtml(){
+    var up=upcoming(), ps=past(), h='<h2 style="margin-top:4px">Najbližšie udalosti</h2>';
+    h+=up.length?up.map(function(e){
+      return '<div class="ev-card">'+evHead(e)+'<a class="ev-title" href="#udalost/'+e.id+'">'+esc(e.title)+'</a>'+notes(e)+playlist(e)+'</div>';
+    }).join(''):'<p class="empty-note">Žiadne naplánované udalosti.</p>';
+    if(ps.length) h+='<h2>Minulé udalosti</h2><ul class="past-list">'+ps.map(function(e){
+      return '<li><a href="#udalost/'+e.id+'"><span>'+esc(e.title)+'</span><span class="d">'+esc(fmtDate(e.date,true))+'</span></a></li>';
+    }).join('')+'</ul>';
+    return h;
+  }
+  function eventHtml(e){
+    return '<header style="display:block">'+evHead(e)+'<h1 style="margin:4px 0 6px">'+esc(e.title)+'</h1>'+notes(e)+'</header>'+playlist(e);
   }
 
-  // URL #nazov-piesne (bez diakritiky); staré odkazy #s7 stále fungujú
-  function resolve(h){
+  function ctxHtml(){
+    var it=ctx.ev.items, prev=-1, next=-1, i, n=0, at=0;
+    for(i=ctx.pos-1;i>=0;i--) if(it[i].song){prev=i;break;}
+    for(i=ctx.pos+1;i<it.length;i++) if(it[i].song){next=i;break;}
+    it.forEach(function(x,j){ if(x.song){ n++; if(j<=ctx.pos) at++; } });
+    function nav(j,lab,name){
+      return j<0?'<a class="nav off" aria-hidden="true">'+lab+'</a>':
+        '<a class="nav" href="#'+it[j].song.id+'" data-ev="'+ctx.ev.id+'" data-pos="'+j+'" aria-label="'+name+'">'+lab+'</a>';
+    }
+    var part=it[ctx.pos].part;
+    return '<a class="ev" href="#udalost/'+ctx.ev.id+'">← '+esc(ctx.ev.title)+'</a><span class="pos">'+(part?esc(part)+' · ':'')+at+'/'+n+'</span>'+
+      nav(prev,'‹','Predchádzajúca pieseň')+nav(next,'›','Ďalšia pieseň');
+  }
+
+  // adresa: "" = úvod, #udalost/<id> = udalosť, #<nazov-piesne> = pieseň (staré #s7 stále fungujú)
+  function parseHash(h){
     try{ h=decodeURIComponent(h||''); }catch(e){}
-    if(!h) return null;
-    var x=songs.filter(function(s){return s.id===h||s.old===h;})[0];
-    return x?x.id:null;
+    if(!h) return {type:'home'};
+    if(h.indexOf('udalost/')===0){ var e=evIdx[h.slice(8)]; return e?{type:'event',ev:e}:{type:'home'}; }
+    var x=songIdx[h]&&songs.indexOf(songIdx[h])>=0?songIdx[h]:songs.filter(function(s){return s.old===h;})[0];
+    return x?{type:'song',id:x.id,x:x}:{type:'home'};
   }
-  window.addEventListener('hashchange',function(){ var id=resolve(location.hash.slice(1)); if(id&&id!==current) show(id); });
+
+  function render(r){
+    route=r;
+    var b=document.body, isSong=r.type==='song';
+    b.classList.toggle('on-song',isSong);
+    if(isSong&&ctx){
+      var p=ctx.ev.items[ctx.pos];
+      if(!p||!p.song||p.song.id!==r.id){
+        var j=-1; ctx.ev.items.forEach(function(it,k){ if(j<0&&it.song&&it.song.id===r.id) j=k; });
+        ctx=j<0?null:{ev:ctx.ev,pos:j};
+      }
+    }
+    document.querySelectorAll('.song').forEach(function(s){s.classList.toggle('active',isSong&&s.id===r.id);});
+    ctxEl.classList.toggle('active',!!(isSong&&ctx));
+    ctxEl.innerHTML=isSong&&ctx?ctxHtml():'';
+    viewEl.classList.toggle('active',!isSong);
+    viewEl.innerHTML=r.type==='home'?homeHtml():r.type==='event'?eventHtml(r.ev):'';
+    titleEl.textContent=isSong?r.x.title:r.type==='event'?r.ev.title:SITE_TITLE;
+    window.scrollTo({top:0,behavior:'instant'});
+    renderList();
+    var want=r.type==='song'?'#'+r.id:r.type==='event'?'#udalost/'+r.ev.id:'';
+    if(decodeURIComponent(location.hash)!==want){ try{ history.replaceState(null,'',want||location.pathname+location.search); }catch(e){} }
+  }
+
+  window.addEventListener('hashchange',function(){ render(parseHash(location.hash.slice(1))); });
+  /* odkaz z udalosti si pamätá, z ktorej udalosti a pozície pieseň otvárame (lišta ‹ ›) */
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[data-ev]');
+    if(a) ctx={ev:evIdx[a.dataset.ev],pos:+a.dataset.pos};
+    else if(e.target.closest&&e.target.closest('#songList a[href]')&&tab==='songs') ctx=null;
+  },true);
 
   load().then(function(files){
     var used={};
@@ -644,24 +811,43 @@ var ChordPro = (function(){
         var t=l.text.replace(/\[[^\]]*\]/g,'').replace(/\s+/g,' ').trim();
         if(l.kind==='lyric'&&t) lines.push({text:t,key:fold(t)});
       }); });
-      var base=fold(title).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'piesen', id=base, n=2;
+      var base=slug(title)||'piesen', id=base, n=2;
       while(used[id]) id=base+'-'+(n++);
       used[id]=1;
-      return {id:id,old:'s'+(i+1),song:song,title:title,titleKey:fold(title),lines:lines};
+      return {id:id,old:'s'+(i+1),file:f.file,song:song,title:title,titleKey:fold(title),lines:lines};
     }).filter(function(x){return !x.song.meta.hidden;});
-    pageEl.innerHTML=songs.map(function(x){return ChordPro.renderSong(x.song,x.id);}).join('');
-    show(resolve((location.hash||'').slice(1))||resolve(store('spevnik:last'))||(songs[0]&&songs[0].id));
-    renderList();
+    /* pieseň v udalosti nájdeme podľa názvu alebo súboru (s číslom aj bez: 07-nech-nas-chrani / nech-nas-chrani) */
+    songs.forEach(function(x){ songIdx[x.id]=x; });
+    songs.forEach(function(x){
+      var f=slug(x.file.replace(/\.[^.]+$/,''));
+      [slug(x.title),f,f.replace(/^\d+-/,'')].forEach(function(k){ if(k&&!songIdx[k]) songIdx[k]=x; });
+    });
+    var usedEv={};
+    events=(window.EVENTS_DATA||[]).map(function(f){
+      var e=parseEvent(f), base=slug(e.date+' '+e.title)||'udalost', id=base, n=2;
+      while(usedEv[id]) id=base+'-'+(n++);
+      usedEv[id]=1; e.id=id; evIdx[id]=e; return e;
+    });
+    pageEl.innerHTML='<div class="ctx-bar" id="ctxBar"></div><div class="view" id="view"></div>'+
+      songs.map(function(x){return ChordPro.renderSong(x.song,x.id);}).join('');
+    viewEl=document.getElementById('view'); ctxEl=document.getElementById('ctxBar');
+    setTab(tab);
+    render(parseHash((location.hash||'').slice(1)));
   }).catch(function(e){ pageEl.innerHTML='<div class="error">'+ChordPro.renderLine({kind:'lyric',text:String(e.message||e)})+'</div>'; });
 
   menuBtn.addEventListener('click',function(){ setMenu(!document.body.classList.contains('menu-open')); });
   document.getElementById('drawerBackdrop').addEventListener('click',function(){ setMenu(false); });
-  listEl.addEventListener('click',function(e){
-    var a=e.target.closest('.song-link'); if(!a) return; e.preventDefault(); show(a.dataset.song); setMenu(false);
+  document.getElementById('tabs').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(b) setTab(b.dataset.tab);
   });
+  document.getElementById('homeLink').addEventListener('click',function(e){
+    e.preventDefault(); setMenu(false); if(location.hash) location.hash=''; else render({type:'home'});
+  });
+  titleEl.addEventListener('click',function(){ if(route&&route.type!=='home') location.hash=''; });
+  listEl.addEventListener('click',function(e){ if(e.target.closest('.song-link')) setMenu(false); });
   searchEl.addEventListener('input',renderList);
   searchEl.addEventListener('keydown',function(e){
-    if(e.key==='Enter'){ var a=listEl.querySelector('.song-link'); if(a){ e.preventDefault(); show(a.dataset.song); setMenu(false); } }
+    if(e.key==='Enter'){ var a=listEl.querySelector('.song-link'); if(a){ e.preventDefault(); if(tab==='songs') ctx=null; location.hash=a.getAttribute('href'); setMenu(false); } }
   });
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'&&document.body.classList.contains('menu-open')) setMenu(false);

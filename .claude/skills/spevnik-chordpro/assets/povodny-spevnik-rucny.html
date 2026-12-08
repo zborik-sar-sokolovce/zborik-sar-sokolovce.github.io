@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spevník — akordy</title>
+<style>
+  :root{
+    --paper:#fbfaf7;
+    --ink:#1c1c1a;
+    --ink-soft:#57564f;
+    --chord-bg:#bfe3c8;
+    --chord-ink:#1f4d2c;
+    --capo-bg:#d7e6a3;
+    --capo-ink:#4a5c1a;
+    --rule:#e4e1d8;
+    --key-bg:#eef0ea;
+    --tab-bg:#eef0ea;
+    --tab-active-bg:#1c1c1a;
+    --tab-active-ink:#fbfaf7;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#15150f;
+      --ink:#f3f1ea;
+      --ink-soft:#a9a79b;
+      --chord-bg:#254c30;
+      --chord-ink:#a9e2b8;
+      --capo-bg:#4a5518;
+      --capo-ink:#d7e6a3;
+      --rule:#2c2c24;
+      --key-bg:#1f2019;
+      --tab-bg:#1f2019;
+      --tab-active-bg:#f3f1ea;
+      --tab-active-ink:#15150f;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#15150f;
+    --ink:#f3f1ea;
+    --ink-soft:#a9a79b;
+    --chord-bg:#254c30;
+    --chord-ink:#a9e2b8;
+    --capo-bg:#4a5518;
+    --capo-ink:#d7e6a3;
+    --rule:#2c2c24;
+    --key-bg:#1f2019;
+    --tab-bg:#1f2019;
+    --tab-active-bg:#f3f1ea;
+    --tab-active-ink:#15150f;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-padding-top:env(safe-area-inset-top,0px);}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+
+  /* sticky control bar */
+  .controlbar{
+    position:sticky;
+    top:0;
+    top:env(safe-area-inset-top,0px);
+    z-index:10;
+    background:var(--paper);
+    border-bottom:1px solid var(--rule);
+    padding:10px 16px;
+    padding-top:calc(10px + env(safe-area-inset-top,0px));
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .tabs{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    flex:1;
+    min-width:0;
+  }
+  .tab{
+    display:inline-block;
+    text-decoration:none;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    font-weight:700;
+    font-size:0.82rem;
+    background:var(--tab-bg);
+    color:var(--ink);
+    border:none;
+    padding:8px 14px;
+    border-radius:8px;
+    cursor:pointer;
+    white-space:nowrap;
+    flex:0 0 auto;
+  }
+  .tab.active{
+    background:var(--tab-active-bg);
+    color:var(--tab-active-ink);
+  }
+  .tab.hidden-tab{
+    display:none;
+  }
+  .chord-toggle{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    font-size:0.8rem;
+    font-weight:600;
+    color:var(--ink-soft);
+    flex:0 0 auto;
+    cursor:pointer;
+    user-select:none;
+  }
+  .switch{
+    position:relative;
+    width:38px;
+    height:22px;
+    background:var(--rule);
+    border-radius:11px;
+    transition:background .15s;
+    flex:0 0 auto;
+  }
+  .switch::after{
+    content:"";
+    position:absolute;
+    top:2px;
+    left:2px;
+    width:18px;
+    height:18px;
+    border-radius:50%;
+    background:var(--paper);
+    transition:transform .15s;
+    box-shadow:0 1px 2px rgba(0,0,0,.25);
+  }
+  body.chords-on .switch{background:var(--chord-ink);}
+  body.chords-on .switch::after{transform:translateX(16px);}
+
+  .page{
+    max-width:1080px;
+    margin:0 auto;
+    padding:18px 26px 30px;
+  }
+  .song{
+    display:none;
+    scroll-margin-top:calc(64px + env(safe-area-inset-top,0px));
+  }
+  .song.active{
+    display:block;
+  }
+
+  header{
+    margin-bottom:14px;
+    display:flex;
+    align-items:baseline;
+    gap:18px;
+    flex-wrap:wrap;
+  }
+  h1{
+    font-family:'Helvetica Neue',Arial,sans-serif;
+    font-weight:800;
+    font-size:clamp(1.4rem,3vw,1.9rem);
+    letter-spacing:-0.01em;
+    margin:0;
+    line-height:1.02;
+  }
+  .meta{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    display:flex;
+    flex-wrap:wrap;
+    gap:4px 14px;
+    align-items:center;
+  }
+  .meta span{display:inline-flex;align-items:center;gap:5px;}
+  .key-row{
+    margin:0 0 16px;
+    display:none;
+    gap:6px;
+  }
+  body.chords-on .key-row{
+    display:flex;
+  }
+  .key-chip{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    font-weight:700;
+    font-size:0.78rem;
+    background:var(--key-bg);
+    color:var(--ink);
+    padding:3px 9px;
+    border-radius:6px;
+  }
+  .capo-chip{
+    background:var(--capo-bg);
+    color:var(--capo-ink);
+  }
+  .columns{
+    columns:2;
+    column-gap:40px;
+  }
+  .section{
+    margin-bottom:14px;
+    break-inside:avoid;
+  }
+  .line{
+    margin-bottom:2px;
+    font-size:0.98rem;
+    line-height:1.32;
+    color:var(--ink);
+    padding-top:0;
+    transition:padding-top .1s;
+  }
+  body.chords-on .line{
+    padding-top:1.15em;
+  }
+  .seg{
+    display:inline-block;
+    position:relative;
+    vertical-align:top;
+  }
+  .chord{
+    display:none;
+    position:absolute;
+    top:-1.3em;
+    left:0;
+    background:var(--chord-bg);
+    color:var(--chord-ink);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    font-weight:700;
+    font-size:0.68rem;
+    line-height:1.3;
+    padding:1px 6px;
+    border-radius:5px;
+    white-space:nowrap;
+  }
+  body.chords-on .chord{
+    display:inline-block;
+  }
+  .chord-static{
+    position:static;
+    display:none;
+    margin-right:5px;
+  }
+  body.chords-on .chord-static{
+    display:inline-block;
+  }
+  body:not(.chords-on) .line.instr{
+    display:none;
+  }
+  .divider{
+    border:none;
+    border-top:1px solid var(--rule);
+    margin:14px 0;
+    break-before:column;
+    break-after:avoid;
+    height:0;
+  }
+  footer{
+    margin-top:18px;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    font-size:0.7rem;
+    color:var(--ink-soft);
+  }
+  @media (max-width:640px){
+    .columns{columns:1;}
+    .page{padding:14px 16px 24px;}
+  }
+</style>
+</head>
+<body>
+
+  <div class="controlbar">
+    <div class="tabs" id="tabs">
+      <a class="tab active" href="#s2" data-song="s2">Duchu Svätý, si tu vítaný</a>
+      <a class="tab" href="#s1" data-song="s1">Dovoliť ti chcem</a>
+      <a class="tab" href="#s3" data-song="s3">Prúdi k nám</a>
+      <a class="tab" href="#s4" data-song="s4">Tí, čo sú smädní</a>
+      <a class="tab" href="#s5" data-song="s5">Vyvyšujem teba, Pane</a>
+      <a class="tab" href="#s6" data-song="s6">Oceány</a>
+      <a class="tab" href="#s7" data-song="s7">Nech nás chráni</a>
+      <a class="tab" href="#s8" data-song="s8">Vždy je s nami tá</a>
+      <a class="tab" href="#s9" data-song="s9">Medžugorský ruženec</a>
+    </div>
+    <label class="chord-toggle" id="chordToggle">
+      <span class="switch"></span>
+      Akordy
+    </label>
+  </div>
+
+<div class="page">
+
+  <!-- SONG 2 -->
+  <div class="song active" id="s2">
+    <header>
+      <h1>Duchu Svätý, si tu vítaný</h1>
+      <div class="meta">
+        <span>🎤 GodKnows</span>
+        <span>💿 Ako v nebi, tak i na zemi</span>
+        <span>👁 39 700x</span>
+      </div>
+    </header>
+
+    <div class="key-row">
+      <div class="key-chip">D</div>
+      <div class="key-chip">G</div>
+      <div class="key-chip">e</div>
+    </div>
+
+    <div class="columns">
+    <div class="section">
+      <div class="line"><span class="seg"><span class="chord">D</span>Nič ma neláka viac</span></div>
+      <div class="line"><span class="seg">ako bližšie</span> <span class="seg"><span class="chord">G</span>stáť</span></div>
+      <div class="line">Nič sa nevyrovná</div>
+      <div class="line"><span class="seg">tomu, čo si</span> <span class="seg"><span class="chord">D</span>nám dal</span></div>
+      <div class="line"><span class="seg">tvojej</span> <span class="seg"><span class="chord">G</span>blízkosti</span></div>
+    </div>
+
+    <div class="section">
+      <div class="line"><span class="seg"><span class="chord">D</span>Ja poznám a viem</span></div>
+      <div class="line"><span class="seg">tvoja láska</span> <span class="seg"><span class="chord">G</span>je liek</span></div>
+      <div class="line">v nej slobodný som</div>
+      <div class="line"><span class="seg">a hanby</span> <span class="seg"><span class="chord">D</span>už niet</span></div>
+      <div class="line"><span class="seg">v tvojej</span> <span class="seg"><span class="chord">G</span>blízkosti</span></div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="section">
+      <div class="line"><span class="seg"><span class="chord">D</span>Duchu Svätý, si tu vítaný</span></div>
+      <div class="line"><span class="seg">príď,</span> <span class="seg"><span class="chord">G</span>vtiahni nás</span></div>
+      <div class="line"><span class="seg">tam, kde</span> <span class="seg"><span class="chord">e</span>tróniš ty</span></div>
+      <div class="line"><span class="seg"><span class="chord">D</span>Tvoja sláva prichádza dnes</span></div>
+      <div class="line">s túžbou k nám</div>
+      <div class="line"><span class="seg">Zaplav</span> <span class="seg"><span class="chord">G</span>láskou k tebe</span></div>
+      <div class="line"><span class="seg"><span class="chord">e</span>naše srdcia,</span> <span class="seg"><span class="chord">D</span>Kráľ</span></div>
+    </div>
+    </div>
+
+    <footer>Akordy prepísané z pôvodného listu</footer>
+  </div>
+
+  <!-- SONG 1 -->
+  <div class="song" id="s1">
+    <header>
+      <h1>Dovoliť ti chcem</h1>
+      <div class="meta">
+        <span>🎤 K:MUSIC</span>
+        <span>💿 Dôverujem ti</span>
+        <span>👁 304x</span>
+      </div>
+    </header>
+
+    <div class="key-row">
+      <div class="key-chip capo-chip">Capo 5</div>
+      <div class="key-chip">a</div>
+      <div class="key-chip">F</div>
+      <div class="key-chip">C</div>
+      <div class="key-chip">e</div>
+    </div>
+
+    <div class="columns">
+    <div class="section">
+      <div class="line"><span class="seg"><span class="chord">F</span>Dovoliť ti chcem zmocniť</span> <span class="seg"><span class="chord">a</span>sa ma</span></div>
+      <div class="line"><span class="seg"><span class="chord">F</span>kráčať s tebou hneď</span> <span class="seg"><span class="chord">a</span>bez prestania</span></div>
+    </div>
+
+    <div class="section" style="text-align:center;max-width:420px;margin-left:auto;margin-right:auto;">
+      <div class="line" style="text-align:center;"><span class="seg"><span class="chord">F</span>Dávam ti moje srdce</span></div>
+      <div class="line"><span class="seg"><span class="chord">G</span>pulzuje nový</span> <span class="seg"><span class="chord">a</span>život vo mne</span></div>
+      <div class="line"><span class="seg"><span class="chord">C</span>Áno, bežím za</span> <span class="seg"><span class="chord">e</span>tebou</span></div>
+    </div>
+
+    <div class="section">
+      <div class="line"><span class="seg"><span class="chord">F</span>Dovoliť ti chcem</span> <span class="seg"><span class="chord">a</span>zmocniť sa</span> <span class="seg"><span class="chord">G</span>ma</span></div>
+      <div class="line"><span class="seg"><span class="chord">F</span>kráčať s tebou</span> <span class="seg"><span class="chord">a</span>hneď bez</span> <span class="seg"><span class="chord">G</span>prestania</span></div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="section">
+      <div class="line"><span class="seg"><span class="chord">a</span>Ja nechcem len stáť</span></div>
+      <div class="line"><span class="seg"><span class="chord">F</span>chcem sa hýbať v rytme</span> <span class="seg"><span class="chord">C</span>tvojho srdca</span></div>
+      <div class="line"><span class="seg"><span class="chord">e</span>načúvať ti viac</span></div>
+      <div class="line"><span class="seg"><span class="chord">a</span>Ja nechcem len stáť</span></div>
+      <div class="line"><span class="seg"><span class="chord">F</span>chcem sa hýbať v rytme</span> <span class="seg"><span class="chord">C</span>tvojho srdca</span></div>
+      <div class="line"><span class="seg"><span class="chord">e</span>Môj život si ty</span></div>
+    </div>
+    </div>
+
+    <footer>Akordy prepísané z pôvodného listu · F namiesto B</footer>
+  </div>
+
+  <!-- SONG 3 -->
+  <div class="song" id="s3">
+    <header>
+      <h1>Prúdi k nám</h1>
+    </header>
+
+    <div class="key-row">
+      <div class="key-chip">Emi</div>
+      <div class="key-chip">C</div>
+      <div class="key-chip">G</div>
+      <div class="key-chip">D</div>
+    </div>
+
+    <div class="columns">
+    <div class="section">
+      <div class="line"><span class="seg"><span class="chord">Emi</span>Nech prúdi k nám,</span> <span class="seg"><span class="chord">C</span>prúdi k nám,</span></div>
+      <div class="line"><span class="seg"><span class="chord">G</span>moc Tvojej lásky a</span> <span class="seg"><span class="chord">D</span>slávy.</span></div>
+      <div class="line"><span class="seg"><span class="chord">Emi</span>Nech prúdi k nám,</span> <span class="seg"><span class="chord">C</span>prúdi k nám,</span></div>
+      <div class="line"><span class="seg"><span class="chord">G</span>moc Tvojej lásky a</span> <span class="seg"><span class="chord">D</span>slávy.</span></div>
+    </div>
+    </div>
+
+    <footer>Akordy prepísané z pôvodného listu</footer>
+  </div>
+
+  <!-- SONG 4 -->
+  <div class="song" id="s4">
+    <header>
+      <h1>Tí, čo sú smädní</h1>
+      <div class="meta">
+        <span>🎤 Rieka Života</span>
+        <span>💿 Dávam všetko</span>
+        <span>👁 7 679x</span>
+      </div>
+    </header>
+
+    <div class="key-row">
+      <div class="key-chip">C</div>
+      <div class="key-chip">F</div>
+    </div>
+
+    <div class="columns">
+    <div class="section">
+      <div class="line instr"><span class="chord chord-static">C</span><span class="chord chord-static">F</span></div>
+      <div class="line"><span class="seg"><span class="chord">C</span>Duchu Svätý,</span> <span class="seg"><span class="chord">F</span>príď</span></div>
+    </div>
+
+    <div class="section">
+      <div class="line"><span class="seg">Tí, čo sú</span> <span class="seg"><span class="chord">C</span>smädní,</span> <span class="seg"><span class="chord">G</span>zoslabnutí</span></div>
+      <div class="line"><span class="seg">nech nájdu</span> <span class="seg"><span class="chord">F</span>prameň</span></div>
+      <div class="line"><span class="seg">a</span> <span class="seg"><span class="chord">d</span>ponoria</span> <span class="seg"><span class="chord">C/E</span>srdcia</span> <span class="seg"><span class="chord">F</span>v ňom</span></div>
+      <div class="line"><span class="seg"><span class="chord">C</span>Smútok a</span> <span class="seg">bolesť sa odplaví z</span> <span class="seg"><span class="chord">e</span>nás</span></div>
+      <div class="line"><span class="seg">na vlnách</span> <span class="seg"><span class="chord">F</span>lásky</span></div>
+      <div class="line"><span class="seg">voláme</span> <span class="seg"><span class="chord">d</span>z</span> <span class="seg"><span class="chord">C/E</span>hĺbky</span> <span class="seg"><span class="chord">F</span>zas</span></div>
+    </div>
+    </div>
+
+    <footer>Akordy prepísané z pôvodného listu</footer>
+  </div>
+
+  <!-- SONG 5 -->
+  <div class="song" id="s5">
+    <header>
+      <h1>Vyvyšujem teba, Pane</h1>
+      <div class="meta">
+        <span>✍️ O. Pinkner</span>
+        <span>🏷 prijímanie, adorácia, cez rok</span>
+        <span>(orig. in A)</span>
+      </div>
+    </header>
+
+    <div class="key-row">
+      <div class="key-chip capo-chip">Capo 4</div>
+      <div class="key-chip">G</div>
+      <div class="key-chip">D</div>
+      <div class="key-chip">Cmaj7</div>
+    </div>
+
+    <div class="columns">
+    <div class="section">
+      <div class="line"><span class="seg"><span class="chord">G</span>Vyvyšujem teba, Pane,</span></div>
+      <div class="line"><span class="seg"><span class="chord">D</span>nad týmto</span> <span class="seg"><span class="chord">Cmaj7</span>dňom.</span></div>
+      <div class="line"><span class="seg"><span class="chord">G</span>Vyvyšujem teba, Pane,</span></div>
+      <div class="line"><span class="seg"><span class="chord">D</span>nad každým</span> <span class="seg"><span class="chord">Cmaj7</span>človekom.</span></div>
+      <div class="line"><span class="seg"><span class="chord">G</span>Vyvyšujem teba, Pane,</span></div>
+      <div class="line"><span class="seg"><span class="chord">D</span>nad všetkým, čo stvorené</span> <span class="seg"><span class="chord">Cmaj7</span>je.</span></div>
+      <div class="line"><span class="seg"><span class="chord">G</span>Vyvyšujem teba, Pane,</span></div>
+      <div class="line"><span class="seg"><span class="chord">D</span>nad svojím</span> <span class="seg"><span class="chord">Cmaj7</span>životom.</span></div>
+    </div>
+
+    <div class="section">
+      <div class="line"><span class="seg">R: </span><span class="seg"><span class="chord">G</span>Vyvyšujem tvoje meno</span></div>
+      <div class="line"><span class="seg"><span class="chord">D</span>nad každé</span> <span class="seg"><span class="chord">C</span>meno. 4x</span></div>
+    </div>
+    </div>
+
+    <footer>Akordy prepísané z pôvodného listu</footer>
+  </div>
+
+  <!-- SONG 6 -->
+  <div class="song" id="s6">
+    <header>
+      <h1>Oceány</h1>
+      <div class="meta">
+        <span>🎼 English: Oceans</span>
+        <span>Where Feet May Fail</span>
+      </div>
+    </header>
+
+    <div class="key-row">
+      <div class="key-chip">Am</div>
+      <div class="key-chip">G/B</div>
+      <div class="key-chip">C</div>
+      <div class="key-chip">G</div>
+      <div class="key-chip">F</div>
+    </div>
+
+    <div class="columns">
+    <div class="section">
+      <div class="line"><span class="seg"><span class="chord">Am</span>Pozývaš ma</span> <span class="seg"><span class="chord">G/B</span>do</span> <span class="seg"><span class="chord">C</span>neznáma</span></div>
+      <div class="line"><span class="seg">prechádzať</span> <span class="seg"><span class="chord">G</span>sa po</span> <span class="seg"><span class="chord">F</span>vodách</span></div>
+      <div class="line"><span class="seg"><span class="chord">Am</span>Tam ťa nájdem</span> <span class="seg"><span class="chord">G/B</span>napriek</span> <span class="seg"><span class="chord">C</span>búrkam</span></div>
+      <div class="line"><span class="seg">zvládnem</span> <span class="seg"><span class="chord">G</span>stáť na</span> <span class="seg"><span class="chord">F</span>hlbinách</span></div>
+    </div>
+
+    <div class="section" style="margin-left:18px;font-style:italic;">
+      <div class="line"><span class="seg"><span class="chord">F</span>Na Teba</span> <span class="seg"><span class="chord">C</span>Ježiš</span> <span class="seg"><span class="chord">G</span>zavolám,</span></div>
+      <div class="line"><span class="seg"><span class="chord">F</span>ku Tebe svoj</span> <span class="seg"><span class="chord">C</span>zrak</span> <span class="seg"><span class="chord">G</span>upieram,</span></div>
+      <div class="line"><span class="seg"><span class="chord">F</span>Len Tvoja</span> <span class="seg"><span class="chord">C</span>náruč pokoj</span> <span class="seg"><span class="chord">G</span>dá,</span></div>
+      <div class="line"><span class="seg">Tvojim som a Ty</span> <span class="seg"><span class="chord">F</span>si</span> <span class="seg"><span class="chord">G</span>môj</span></div>
+      <div class="line instr"><span class="chord chord-static">Am</span><span class="chord chord-static">G/B</span><span class="chord chord-static">C</span><span class="chord chord-static">G</span><span class="chord chord-static">F</span></div>
+    </div>
+
+    <div class="section">
+      <div class="line"><span class="seg"><span class="chord">Am</span>Milosťou ma</span> <span class="seg"><span class="chord">G/B</span>chrániš v</span> <span class="seg"><span class="chord">C</span>búrkach</span></div>
+      <div class="line"><span class="seg">s</span> <span class="seg"><span class="chord">G</span>istotou ma</span> <span class="seg"><span class="chord">F</span>sprevádzaš</span></div>
+      <div class="line"><span class="seg"><span class="chord">Am</span>Napriek môjmu</span> <span class="seg"><span class="chord">G/B</span>strachu z</span> <span class="seg"><span class="chord">C</span>pádov</span></div>
+      <div class="line"><span class="seg">viesť ma</span> <span class="seg"><span class="chord">G</span>smieš, Ty</span> <span class="seg"><span class="chord">F</span>nezlyháš</span></div>
+    </div>
+
+    <div class="section" style="margin-left:18px;font-style:italic;">
+      <div class="line"><span class="seg"><span class="chord">Am</span>Zaveď ma na miesta</span> <span class="seg"><span class="chord">F</span>bezhraničnej viery</span></div>
+      <div class="line"><span class="seg"><span class="chord">C</span>budem kráčať nad vodami</span> <span class="seg"><span class="chord">G</span>tam kam ma zavoláš</span></div>
+      <div class="line"><span class="seg"><span class="chord">Am</span>Vezmi hlbšie, než sa</span> <span class="seg"><span class="chord">F</span>odvažujem prosiť</span></div>
+      <div class="line"><span class="seg"><span class="chord">C</span>len v Tvojej</span> <span class="seg"><span class="chord">G</span>prítomnosti moja viera narastá</span></div>
+    </div>
+    </div>
+
+    <footer>Akordy prepísané z pôvodného listu · Capo: bez capa</footer>
+  </div>
+
+  <!-- SONG 7 -->
+  <div class="song" id="s7">
+    <header>
+      <h1>Nech nás chráni</h1>
+    </header>
+
+    <div class="columns">
+    <div class="section">
+      <div class="line">Naša pomoc a ochrana,</div>
+      <div class="line">zornica rána, prvý lúč,</div>
+      <div class="line">snežienka dobrej správy o prísľube jari.</div>
+      <div class="line">Môj lásky prístav, ukáž mi Krista nech viem, kadiaľ ísť</div>
+      <div class="line">Mária plná viery, dávam sa celý.</div>
+    </div>
+
+    <div class="section">
+      <div class="line">Ref.: Nech nás chráni, do neba túžby srdca nosí,</div>
+      <div class="line">každý večer odovzdane prosím.</div>
+      <div class="line">Nech nás chráni, na ceste nástrah tohto sveta,</div>
+      <div class="line">Mária, zhliadni na svoje dieťa.</div>
+    </div>
+
+    <div class="section">
+      <div class="line">Zo všetkých jediná žena, vyvolená pre spásy plán,</div>
+      <div class="line">bezpečný domov, ostaň vždy so mnou.</div>
+      <div class="line">Mária prosíme vrúcne aby dostali slabí silu a útechu,</div>
+      <div class="line">o pomoc volám, chráň nás v každodenný čas.</div>
+    </div>
+
+    <div class="section">
+      <div class="line">Ref.: Nech nás chráni, do neba túžby srdca nosí,</div>
+      <div class="line">každý večer odovzdane prosím.</div>
+      <div class="line">Nech nás chráni, na ceste nástrah tohto sveta,</div>
+      <div class="line">Mária, zhliadni na svoje dieťa.</div>
+    </div>
+
+    <div class="section">
+      <div class="line"><strong>Bridge:</strong></div>
+      <div class="line">Kráľovná Pokoja, Príbytok hoden cti - oroduj za nás</div>
+      <div class="line">Ruža tajomná, Sídlo múdrosti - oroduj za nás</div>
+      <div class="line">Matka nádeje, Brána do neba - oroduj za nás</div>
+      <div class="line">Svätá Mária prosíme Teba - oroduj, oroduj za nás</div>
+    </div>
+
+    <div class="section">
+      <div class="line">Ref.: Nech nás chráni, do neba túžby srdca nosí,</div>
+      <div class="line">každý večer, každý večer prosím..</div>
+      <div class="line">Nech nás chráni ..</div>
+      <div class="line">Nech nás chráni ..</div>
+    </div>
+
+    <div class="section">
+      <div class="line">Ref.: Nech nás chráni, do neba túžby srdca nosí (oroduj za nás)</div>
+      <div class="line">každý večer odovzdane prosím (svätá Mária)</div>
+      <div class="line">Nech nás chráni, na ceste nástrah tohto sveta (oroduj za nás)</div>
+      <div class="line">Mária, zhliadni na svoje dieťa.</div>
+      <div class="line">Nech nás chráni ..</div>
+    </div>
+    </div>
+
+    <footer>Zatiaľ len text, akordy sa doplnia</footer>
+  </div>
+
+  <!-- SONG 8 -->
+  <div class="song" id="s8">
+    <header>
+      <h1>Vždy je s nami tá</h1>
+      <div class="meta">
+        <span>✍️ M. Čekovský st., E. Čekovská st.</span>
+        <span>🏷 mariánske, záver, cez rok</span>
+      </div>
+    </header>
+
+    <div class="key-row">
+      <div class="key-chip">C</div>
+      <div class="key-chip">F</div>
+      <div class="key-chip">d</div>
+      <div class="key-chip">G</div>
+      <div class="key-chip">G7</div>
+      <div class="key-chip">C7</div>
+      <div class="key-chip">f</div>
+      <div class="key-chip">E</div>
+      <div class="key-chip">a</div>
+      <div class="key-chip">D</div>
+    </div>
+
+    <div class="columns">
+    <div class="section">
+      <div class="line">1. <span class="seg"><span class="chord">C</span>Vždy je s nami tá,</span></div>
+      <div class="line"><span class="seg">čo viem, že</span> <span class="seg"><span class="chord">F</span>ľúbi</span></div>
+      <div class="line"><span class="seg"><span class="chord">d</span>moje srdce,</span> <span class="seg"><span class="chord">G</span>ruky, moju</span> <span class="seg"><span class="chord">C</span>tvár.</span> <span class="seg"><span class="chord">G7</span>&nbsp;</span></div>
+      <div class="line"><span class="seg"><span class="chord">C</span>Vždy je blízko tá,</span></div>
+      <div class="line"><span class="seg">čo viem, že</span> <span class="seg"><span class="chord">F</span>chráni</span></div>
+      <div class="line"><span class="seg"><span class="chord">d</span>každý úsmev,</span> <span class="seg"><span class="chord">G</span>čo mi život</span> <span class="seg"><span class="chord">C</span>dal.</span> <span class="seg"><span class="chord">G7</span>&nbsp;</span></div>
+    </div>
+
+    <div class="section">
+      <div class="line">2. <span class="seg"><span class="chord">C</span>Spojme svoje hlasy</span></div>
+      <div class="line"><span class="seg">v jednu</span> <span class="seg"><span class="chord">F</span>pieseň,</span></div>
+      <div class="line"><span class="seg"><span class="chord">d</span>ktorá všetkým</span> <span class="seg"><span class="chord">G</span>srdcia</span> <span class="seg"><span class="chord">C</span>otvorí.</span> <span class="seg"><span class="chord">G7</span>&nbsp;</span></div>
+      <div class="line"><span class="seg"><span class="chord">C</span>Silu viery mladosť</span></div>
+      <div class="line"><span class="seg">naša</span> <span class="seg"><span class="chord">F</span>nesie</span></div>
+      <div class="line"><span class="seg"><span class="chord">d</span>a s ňou naše</span> <span class="seg"><span class="chord">G</span>pevné</span> <span class="seg"><span class="chord">C</span>názory.</span> <span class="seg"><span class="chord">G7</span>&nbsp;</span></div>
+    </div>
+
+    <div class="section">
+      <div class="line">R: <span class="seg"><span class="chord">C</span>Ty nás vítaš</span></div>
+      <div class="line"><span class="seg">v chráme plnom</span> <span class="seg"><span class="chord">F</span>lásky</span></div>
+      <div class="line"><span class="seg"><span class="chord">d</span>na tom tvojom</span> <span class="seg"><span class="chord">G</span>tichom</span> <span class="seg"><span class="chord">C</span>nádvorí.</span> <span class="seg"><span class="chord">G7</span>&nbsp;</span></div>
+      <div class="line"><span class="seg"><span class="chord">C</span>Čakáme ťa</span> <span class="seg"><span class="chord">C7</span>každú chvíľu,</span></div>
+      <div class="line"><span class="seg"><span class="chord">F</span>prosíme ťa,</span></div>
+      <div class="line"><span class="seg"><span class="chord">f</span>daj nám silu,</span> <span class="seg"><span class="chord">C</span>Mária,</span></div>
+      <div class="line"><span class="seg"><span class="chord">E</span>ty naša</span> <span class="seg"><span class="chord">a</span>Kráľ</span><span class="seg"><span class="chord">D</span>ovná,</span></div>
+      <div class="line"><span class="seg"><span class="chord">C</span>Mária,</span> <span class="seg"><span class="chord">G</span>ty naša</span> <span class="seg"><span class="chord">C</span>Kráľovná.</span></div>
+    </div>
+    </div>
+
+    <footer>Akordy prepísané z pôvodného listu</footer>
+  </div>
+
+  <!-- SONG 9 -->
+  <div class="song" id="s9">
+    <header>
+      <h1>Medžugorský ruženec</h1>
+    </header>
+
+    <div class="key-row">
+      <div class="key-chip capo-chip">Capo 2</div>
+      <div class="key-chip">C</div>
+      <div class="key-chip">Am</div>
+      <div class="key-chip">Dm</div>
+      <div class="key-chip">G</div>
+      <div class="key-chip">F</div>
+    </div>
+
+    <div class="columns">
+    <div class="section">
+      <div class="line"><span class="seg"><span class="chord">C</span>Ave ave,</span> <span class="seg"><span class="chord">Am</span>ave</span> <span class="seg"><span class="chord">Dm</span>Mária.</span> <span class="seg"><span class="chord">G</span>&nbsp;</span></div>
+      <div class="line"><span class="seg"><span class="chord">C</span>Ave ave,</span> <span class="seg"><span class="chord">Am</span>ave</span> <span class="seg"><span class="chord">Dm</span>Mária.</span> <span class="seg"><span class="chord">G</span>&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="seg"><span class="chord">C</span>&nbsp;</span></div>
+    </div>
+
+    <div class="section">
+      <div class="line"><span class="seg"><span class="chord">C</span>Magnificat,</span> <span class="seg"><span class="chord">F</span>Magnificat</span> <span class="seg"><span class="chord">G</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="seg"><span class="chord">C</span>&nbsp;</span></div>
+      <div class="line"><span class="seg"><span class="chord">C</span>Magnificat</span> <span class="seg"><span class="chord">F</span>anima mea</span> Dominum <span class="seg"><span class="chord">G</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="seg"><span class="chord">C</span>&nbsp;</span></div>
+      <div class="line"><span class="seg"><span class="chord">C</span>Magnificat,</span> <span class="seg"><span class="chord">F</span>Magnificat</span> <span class="seg"><span class="chord">G</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="seg"><span class="chord">Am</span>&nbsp;</span></div>
+      <div class="line"><span class="seg"><span class="chord">C</span>Magnificat</span> <span class="seg"><span class="chord">F</span>anima mea</span> <span class="seg"><span class="chord">G</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><span class="seg"><span class="chord">C</span>&nbsp;</span></div>
+    </div>
+    </div>
+
+    <footer>Akordy prepísané z pôvodného listu · Capo 2</footer>
+  </div>
+
+</div>
+
+<script>
+  document.getElementById('tabs').addEventListener('click', function(e){
+    var link = e.target.closest('.tab');
+    if(!link) return;
+    e.preventDefault();
+    document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+    link.classList.add('active');
+    var id = link.getAttribute('data-song');
+    document.querySelectorAll('.song').forEach(function(s){s.classList.remove('active');});
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({top:0, behavior:'instant'});
+  });
+
+  document.getElementById('chordToggle').addEventListener('click', function(){
+    document.body.classList.toggle('chords-on');
+  });
+</script>
+
+</body>
+</html>
