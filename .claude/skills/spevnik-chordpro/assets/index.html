@@ -11,6 +11,7 @@
     --ink-soft:#57564f;
     --chord-bg:#bfe3c8;
     --chord-ink:#1f4d2c;
+    --chord-red:#8b1a1a;
     --capo-bg:#d7e6a3;
     --capo-ink:#4a5c1a;
     --rule:#e4e1d8;
@@ -27,6 +28,8 @@
       --ink-soft:#a9a79b;
       --chord-bg:#254c30;
       --chord-ink:#a9e2b8;
+    --chord-red:#f19a9a;
+      --chord-red:#f19a9a;
       --capo-bg:#4a5518;
       --capo-ink:#d7e6a3;
       --rule:#2c2c24;
@@ -313,14 +316,14 @@
     position:absolute;
     top:-1.3em;
     left:0;
-    background:var(--chord-bg);
-    color:var(--chord-ink);
+    /* tmavočervené akordy bez pozadia, o kúsok väčšie ako text */
+    background:none;
+    color:var(--chord-red);
     font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
     font-weight:700;
-    font-size:0.69em;
-    line-height:1.3;
-    padding:.09em .55em;
-    border-radius:.45em;
+    font-size:1.05em;
+    line-height:1.2;
+    padding:0 .35em 0 0;
     white-space:nowrap;
   }
   body.chords-on .chord{
@@ -361,7 +364,7 @@
   /* --- akordy v toku: každý .seg nesie svoj akord, takže zalomený riadok má akordy nad správnym textom --- */
   .seg{display:inline-flex;flex-direction:column;vertical-align:bottom;position:relative;}
   .seg .chord{position:static;top:auto;left:auto;align-self:flex-start;margin-bottom:2px;}
-  .chord.ghost{visibility:hidden;padding:.09em 0;}
+  .chord.ghost{visibility:hidden;padding:0;}
   .w{display:inline-flex;vertical-align:bottom;} /* časti slova rozdeleného akordom – nesmú sa zalomiť */
   /* bez akordov je text obyčajný riadok – inak by sa zalomil celý úsek po ďalší akord (osamotené „Môj“) */
   body:not(.chords-on) .seg,body:not(.chords-on) .w{display:inline;}
@@ -433,7 +436,7 @@
   @page{margin:14mm 12mm;}
   @media print{
     :root:not(#print){ /* #id v :not() zvýši špecificitu nad pravidlá tmavého režimu */
-      --paper:#fff; --ink:#1c1c1a; --ink-soft:#57564f; --chord-bg:#bfe3c8; --chord-ink:#1f4d2c;
+      --paper:#fff; --ink:#1c1c1a; --ink-soft:#57564f; --chord-bg:#bfe3c8; --chord-ink:#1f4d2c; --chord-red:#8b1a1a;
       --capo-bg:#d7e6a3; --capo-ink:#4a5c1a; --rule:#e4e1d8; --key-bg:#eef0ea;
       --chorus-bg:#f4efe2; --chorus-bar:#c9a961; --chorus-ink:#7a5f22; --bridge-bg:#e9eef6; --bridge-bar:#7d97c2; --bridge-ink:#3d5683;
     }
