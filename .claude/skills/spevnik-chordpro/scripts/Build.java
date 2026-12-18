@@ -194,14 +194,12 @@ public class Build {
         List<String> warns = new ArrayList<>();
         for (Song e : events) {
             String[] lines = e.text().split("\n", -1);
-            boolean hasDate = false;
             for (int n = 0; n < lines.length; n++) {
                 String l = lines[n].strip();
                 if (l.isEmpty() || l.startsWith("#") || l.endsWith(":")) continue;
                 Matcher m = DIRECTIVE.matcher(l);
                 if (m.matches()) {
                     if (m.group(1).equalsIgnoreCase("date")) {
-                        hasDate = true;
                         if (!DATE.matcher(m.group(2)).matches())
                             warns.add(e.file() + ":" + (n + 1) + ": dátum píš ako RRRR-MM-DD (napr. 2026-12-24)");
                     }
@@ -212,7 +210,6 @@ public class Build {
                 if (!keys.contains(slug(ref)))
                     warns.add(e.file() + ":" + (n + 1) + ": pieseň „" + ref + "“ sa nenašla");
             }
-            if (!hasDate) warns.add(e.file() + ": chýba {date: RRRR-MM-DD}");
         }
         return warns;
     }

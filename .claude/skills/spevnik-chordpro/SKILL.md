@@ -59,7 +59,7 @@ minulých. Udalosť = súbor `udalosti/RRRR-MM-DD-nazov.txt`:
 
 ```
 {title: Nepoškvrnené počatie Preblahoslavenej Panny Márie}
-{date: 2026-12-08}
+{date: 2026-12-08}              bez dátumu = medzi najbližšími, na konci
 {time: 18:00}                 voliteľné
 {comment: Spieva zbor SAR}    voliteľné, poznámka pod názvom
 

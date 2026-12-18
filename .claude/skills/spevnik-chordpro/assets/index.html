@@ -712,8 +712,11 @@ var ChordPro = (function(){
     return inTitle.concat(inText);
   }
 
-  function upcoming(){ var t=today(); return events.filter(function(e){return e.date>=t;}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;}); }
-  function past(){ var t=today(); return events.filter(function(e){return !(e.date>=t);}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;}); }
+  /* udalosť bez dátumu patrí medzi najbližšie (na koniec) – napr. Vianoce, kým nie je dátum */
+  function upcoming(){ var t=today(); return events.filter(function(e){return !e.date||e.date>=t;}).sort(function(a,b){
+    if(!a.date||!b.date) return (a.date?0:1)-(b.date?0:1)||a.title.localeCompare(b.title,'sk');
+    return a.date<b.date?-1:a.date>b.date?1:0; }); }
+  function past(){ var t=today(); return events.filter(function(e){return e.date&&e.date<t;}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;}); }
 
   function renderList(){
     var cur=route&&route.type==='song'?route.id:null, curEv=route&&route.type==='event'?route.ev.id:null;
@@ -729,7 +732,7 @@ var ChordPro = (function(){
     function ok(e){ var k=fold(e.title+' '+fmtDate(e.date)+' '+e.date); return words.every(function(w){return k.indexOf(w)>=0;}); }
     function item(e,isPast){
       return '<li><a class="song-link'+(isPast?' past':'')+(e.id===curEv?' active':'')+'" href="#udalost/'+e.id+'">'+esc(e.title)+
-        '<span class="hit">'+esc(fmtDate(e.date))+(e.time?' · '+esc(e.time):'')+'</span></a></li>';
+        (e.date?'<span class="hit">'+esc(fmtDate(e.date))+(e.time?' · '+esc(e.time):'')+'</span>':'')+'</a></li>';
     }
     var up=upcoming().filter(ok), ps=past().filter(ok), h='';
     if(up.length) h+='<li class="group">Najbližšie</li>'+up.map(function(e){return item(e,false);}).join('');
@@ -747,7 +750,8 @@ var ChordPro = (function(){
     }).join('')+'</ul>';
   }
   function evHead(e){
-    return '<div class="ev-date">'+esc(fmtDate(e.date))+(e.time?' · '+esc(e.time):'')+'</div>';
+    if(!e.date&&!e.time) return '';
+    return '<div class="ev-date">'+esc(e.date?fmtDate(e.date):'')+(e.date&&e.time?' · ':'')+esc(e.time)+'</div>';
   }
   function notes(e){ return e.notes.map(function(n){return '<div class="ev-note">'+esc(n)+'</div>';}).join(''); }
 
