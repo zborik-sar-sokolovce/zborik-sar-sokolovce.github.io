@@ -1,39 +1,67 @@
 {title: Do noci tichej}
 {artist: Mária Čírová}
+{key: C}
+
+{comment: Predohra}
+[C] [G] [C]
 
 {start_of_verse: 1.}
-Do noci tichej, zvony zvonia nám
-Radostnou zvesťou sa napĺňa chrám
-Prichádza nádej
-Prichádza spása
-Syn boží sám
+[C]Do noci tichej, zvony zvonia [F]nám
+Ra[C]dostnou zvesťou sa napĺňa [G]chrám
+Prichádza [C]nádej
+Prichádza [F]spása
+Syn [C]boží sám
 {end_of_verse}
 
+{comment: Medzihra (flauta)}
+[C] [G] [C]
+
 {start_of_verse: 2.}
-Do noci tichej, zvony zvonia nám
-V maštalke láska sa zjavila nám
-Do noci vchádza
-Svetlo prináša
-Syn boží sám
+[C]Do noci tichej, zvony zvonia [F]nám
+V [C]maštalke láska sa zjavila [G]nám
+Do noci [C]vchádza
+Svetlo [F]prináša
+Syn [C]boží sám
 {end_of_verse}
 
 {start_of_chorus: Ref.}
-K jasličkám prikroč blíž
-Pánu sa pokloň zníž
-Zanechaj pýchu tam vonku
-Ak cestu k životu chceš nájsť
-K jasličkám prikroč blíž
-V duši si usaď tíž
-Betlémskou hviezdou sa naplnie žiar
-Ti silu dá
+K jasličkám [F]prikroč blíž
+Pánu sa [C]pokloň zníž
+Zanechaj [G]pýchu tam vonku
+Ak cestu k životu chceš [C]nájsť
+K jasličkám [F]prikroč blíž
+V duši si [C]usaď tíž
+Betlémskou [G]hviezdou sa naplní
+Jej žiara ti silu [C]dá
 {end_of_chorus}
 
+{comment: Medzihra (flauta)}
+[C] [G] [C] [F] [G] [C]
+
 {start_of_verse: 1.}
-Do noci tichej, zvony zvonia nám
-Radostnou zvesťou sa napĺňa chrám
-Prichádza nádej
-Prichádza spása
-Syn boží sám
+[C]Do noci tichej, zvony zvonia [F]nám
+Ra[C]dostnou zvesťou sa napĺňa [G]chrám
+Prichádza [C]nádej
+Prichádza [F]spása
+Syn [C]boží sám
 {end_of_verse}
 
 {chorus: Ref.}
+
+{comment: Medzihra (flauta)}
+[C] [G] [C]
+
+{start_of_verse: 2.}
+[C]Do noci tichej, zvony zvonia [F]nám
+V [C]maštalke láska sa zjavila [G]nám
+Do noci [C]vchádza
+Svetlo [F]prináša
+Syn [C]boží sám
+{end_of_verse}
+
+{chorus: Ref.}
+
+{chorus: Ref.}
+
+{comment: Záver (flauta)}
+[C] [G] [C]
