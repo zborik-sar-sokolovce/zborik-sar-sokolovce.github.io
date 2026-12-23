@@ -13,6 +13,8 @@ V bielych [Hm]plienkach [Em]dýcha [A]prvý raz
 /: [D]malá [G]detská [A]tvár. [D] :/
 {end_of_verse}
 
+{chorus: Ref.}
+
 {start_of_verse: 2.}
 Spievaj, spievaj pieseň veselú,
 plní sa Boží plán.
@@ -20,9 +22,13 @@ Z bielych plienok s tvárou usmiatou
 /: hľadí na nás Pán. :/
 {end_of_verse}
 
+{chorus: Ref.}
+
 {start_of_verse: 3.}
 Spievaj, spievaj pieseň veselú,
 začína kalendár.
 Z bielych stránok Písma učí ťa
 /: malá detská tvár. :/
 {end_of_verse}
+
+{chorus: Ref.}

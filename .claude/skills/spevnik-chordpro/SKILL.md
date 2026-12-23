@@ -92,7 +92,7 @@ Akord je `[X]` priamo pred slabikou/slovom, nad ktorým sa má zobraziť.
 | prázdny riadok | nová sekcia (medzera, nelámu sa naprieč stĺpcami) |
 | `{start_of_chorus}` / `{end_of_chorus}` | podfarbený blok s pruhom vľavo (`bridge` modrý; `verse` bez pozadia) |
 | `{start_of_verse: 1.}`, `{start_of_chorus: Ref.}`, `{start_of_bridge: Bridge}` | popisok sa zobrazí ako malý nadpis nad sekciou (čísla slôh/„Ref.“ nepíš do textu) |
-| `{chorus}` / `{chorus: Ref.}` | „zopakuj refrén“ – len malý nadpis (predvolene `Ref.`), bez textu |
+| `{chorus}` / `{chorus: Ref.}` | „zopakuj refrén“ – na tomto mieste sa zobrazí celý posledný refrén aj s akordmi, text nekopíruj |
 | `{column_break}` | vynúti začiatok nového stĺpca na desktope (na mobile sa ignoruje) |
 | `{x_hidden: 1}` | pieseň zostane v priečinku, ale nezobrazí sa v menu |
 | riadok len s akordmi `[C][F][G]` | predohra/medzihra, zobrazí sa len keď sú akordy zapnuté |

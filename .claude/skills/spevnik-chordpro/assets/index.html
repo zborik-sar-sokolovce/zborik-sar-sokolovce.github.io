@@ -385,7 +385,7 @@
   .line.label{font-size:0.78em;color:var(--ink);margin-bottom:4px;}
   .section.chorus .line.label{color:var(--chorus-ink);}
   .section.bridge .line.label{color:var(--bridge-ink);}
-  /* samotné {chorus} (zopakuj refrén) = len nadpis, nech je blok nízky */
+  /* {chorus} bez predchádzajúceho refrénu = len nadpis, nech je blok nízky */
   .section .line.label:only-child{margin-bottom:0;}
   .chord{font-style:normal;}
   .line.comment{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:0.72em;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;}
@@ -533,8 +533,11 @@ var ChordPro = (function(){
 
   function parse(text){
     var song={meta:{title:'',artist:'',album:'',composer:'',tag:'',capo:'',youtube:'',comments:[],hidden:false},blocks:[]};
-    var sec=null, env=null, label=null, seenLyric=false, headerDone=false;
-    function close(){ if(sec && sec.lines.length) song.blocks.push(sec); sec=null; }
+    var sec=null, env=null, label=null, seenLyric=false, headerDone=false, refren=[];
+    function close(){
+      if(sec && sec.lines.length){ song.blocks.push(sec); if(sec.env==='chorus') refren.push(sec); }
+      sec=null;
+    }
     function open(){ if(!sec){ sec={type:'section',env:env,label:label,lines:[]}; label=null; } return sec; }
     text.replace(/\r/g,'').split('\n').forEach(function(raw){
       var line=raw.replace(/\s+$/,'');
@@ -551,8 +554,15 @@ var ChordPro = (function(){
           else open().lines.push({kind:'comment',text:v});
         }
         else if(n==='column_break'){ close(); song.blocks.push({type:'break'}); }
-        else if(n==='chorus'){ close(); song.blocks.push({type:'section',env:'chorus',label:v||'Ref.',lines:[]}); }
-        else if(n.indexOf('start_of_')===0){ close(); env=n.slice(9); label=v||null; }
+        else if(n==='chorus'){
+          /* zopakuje celý posledný refrén, aby sa pri speve nemuselo skákať späť */
+          close();
+          if(refren.length) refren.forEach(function(b,i){
+            song.blocks.push({type:'section',env:'chorus',label:i?b.label:(v||b.label||'Ref.'),lines:b.lines});
+          });
+          else song.blocks.push({type:'section',env:'chorus',label:v||'Ref.',lines:[]});
+        }
+        else if(n.indexOf('start_of_')===0){ close(); env=n.slice(9); if(env==='chorus') refren=[]; label=v||null; }
         else if(n.indexOf('end_of_')===0){ close(); env=null; label=null; }
         return;
       }
