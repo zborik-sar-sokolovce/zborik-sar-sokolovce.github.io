@@ -1,7 +1,10 @@
 {title: Dnes je ten veľký deň}
 {key: C}
 
-{comment: Predohra (brumendo)}
+{comment: Predohra}
+[C] [G] [C] [G]
+
+{comment: Brumendo}
 [C] [F] [C] [F] [C] [G] [C]
 
 {start_of_verse: 1.}
@@ -36,7 +39,7 @@ každý [C]deň, nielen [G]dnes, je v [C]nás.
 {comment: Brumendo}
 [C] [F] [C] [F] [C] [G] [C]
 
-{start_of_bridge: 3/4}
+{start_of_bridge: Bridge (3/4)}
 [C]Spasiteľ jediný, od Boha poslaný,
 prišiel ti nádej dnes [G]dať.
 [C]Oddávna čakaný, prorokmi sľúbený,

@@ -13,9 +13,6 @@ Prichádza [F]spása
 Syn [C]boží sám
 {end_of_verse}
 
-{comment: Medzihra (flauta)}
-[C] [G] [C]
-
 {start_of_verse: 2.}
 [C]Do noci tichej, zvony zvonia [F]nám
 V [C]maštalke láska sa zjavila [G]nám
@@ -35,31 +32,10 @@ Betlémskou [G]hviezdou sa naplní
 Jej žiara ti silu [C]dá
 {end_of_chorus}
 
-{comment: Medzihra (flauta)}
+{comment: Medzihra}
 [C] [G] [C] [F] [G] [C]
 
-{start_of_verse: 1.}
-[C]Do noci tichej, zvony zvonia [F]nám
-Ra[C]dostnou zvesťou sa napĺňa [G]chrám
-Prichádza [C]nádej
-Prichádza [F]spása
-Syn [C]boží sám
-{end_of_verse}
-
-{chorus: Ref.}
-
-{comment: Medzihra (flauta)}
-[C] [G] [C]
-
-{start_of_verse: 2.}
-[C]Do noci tichej, zvony zvonia [F]nám
-V [C]maštalke láska sa zjavila [G]nám
-Do noci [C]vchádza
-Svetlo [F]prináša
-Syn [C]boží sám
-{end_of_verse}
-
-{chorus: Ref.}
+{verse: 2.}
 
 {chorus: Ref.}
 

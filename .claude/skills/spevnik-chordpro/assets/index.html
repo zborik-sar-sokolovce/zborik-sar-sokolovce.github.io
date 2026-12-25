@@ -533,9 +533,9 @@ var ChordPro = (function(){
 
   function parse(text){
     var song={meta:{title:'',artist:'',album:'',composer:'',tag:'',capo:'',youtube:'',comments:[],hidden:false},blocks:[]};
-    var sec=null, env=null, label=null, seenLyric=false, headerDone=false, refren=[];
+    var sec=null, env=null, label=null, seenLyric=false, headerDone=false, refren=[], cast=[], casti={};
     function close(){
-      if(sec && sec.lines.length){ song.blocks.push(sec); if(sec.env==='chorus') refren.push(sec); }
+      if(sec && sec.lines.length){ song.blocks.push(sec); if(sec.env==='chorus') refren.push(sec); if(sec.env) cast.push(sec); }
       sec=null;
     }
     function open(){ if(!sec){ sec={type:'section',env:env,label:label,lines:[]}; label=null; } return sec; }
@@ -562,7 +562,14 @@ var ChordPro = (function(){
           });
           else song.blocks.push({type:'section',env:'chorus',label:v||'Ref.',lines:[]});
         }
-        else if(n.indexOf('start_of_')===0){ close(); env=n.slice(9); if(env==='chorus') refren=[]; label=v||null; }
+        else if(n==='verse'||n==='bridge'){
+          /* {verse: 2.} zopakuje celú slohu s týmto popiskom (vlastné rozšírenie, nie je v ChordPro) */
+          close();
+          var src=casti[n+':'+v];
+          if(src && src.length) src.forEach(function(b){ song.blocks.push({type:'section',env:n,label:b.label,lines:b.lines}); });
+          else song.blocks.push({type:'section',env:n,label:v||(n==='bridge'?'Bridge':'Sloha'),lines:[]});
+        }
+        else if(n.indexOf('start_of_')===0){ close(); env=n.slice(9); cast=casti[env+':'+v]=[]; if(env==='chorus') refren=[]; label=v||null; }
         else if(n.indexOf('end_of_')===0){ close(); env=null; label=null; }
         return;
       }
@@ -593,7 +600,8 @@ var ChordPro = (function(){
   }
 
   function renderLine(l,nextIsInstr){
-    if(l.kind==='comment') return '<div class="line comment'+(nextIsInstr?' instr':'')+'">'+esc(l.text)+'</div>';
+    /* brumendo spieva zbor, preto popisok ostáva aj pri vypnutých akordoch */
+    if(l.kind==='comment') return '<div class="line comment'+(nextIsInstr && !/brumendo/i.test(l.text)?' instr':'')+'">'+esc(l.text)+'</div>';
     var parts=splitLine(l.text);
     var hasChord=parts.some(function(p){return p.chord!==null;});
     if(!hasChord) return '<div class="line">'+esc(l.text)+'</div>';

@@ -88,11 +88,12 @@ Akord je `[X]` priamo pred slabikou/slovom, nad ktorým sa má zobraziť.
 | `{artist:}` `{album:}` `{composer:}` `{tag:}` | meta riadok pod nadpisom (🎤 💿 ✍️ 🏷) |
 | `{capo: 2}` | odznak "Capo 2" pod nadpisom (len pri zapnutých akordoch) |
 | `{comment: ...}` hneď pod `{title}` (bez prázdneho riadku) | poznámka v meta riadku (napr. `orig. in A`) |
-| `{comment: ...}` po prázdnom riadku | malý popisok sekcie (napr. Predohra); ak po ňom nasleduje riadok len s akordmi, skrýva sa spolu s ním, keď sú akordy vypnuté |
+| `{comment: ...}` po prázdnom riadku | malý popisok sekcie (napr. Predohra); ak po ňom nasleduje riadok len s akordmi, skrýva sa spolu s ním, keď sú akordy vypnuté (okrem popisku s „Brumendo“, ten vidno vždy) |
 | prázdny riadok | nová sekcia (medzera, nelámu sa naprieč stĺpcami) |
 | `{start_of_chorus}` / `{end_of_chorus}` | podfarbený blok s pruhom vľavo (`bridge` modrý; `verse` bez pozadia) |
 | `{start_of_verse: 1.}`, `{start_of_chorus: Ref.}`, `{start_of_bridge: Bridge}` | popisok sa zobrazí ako malý nadpis nad sekciou (čísla slôh/„Ref.“ nepíš do textu) |
 | `{chorus}` / `{chorus: Ref.}` | „zopakuj refrén“ – na tomto mieste sa zobrazí celý posledný refrén aj s akordmi, text nekopíruj |
+| `{verse: 2.}` / `{bridge: Bridge}` | zopakuje celú slohu/bridge s rovnakým popiskom, aký je v `{start_of_verse: 2.}`; vlastné rozšírenie, iné ChordPro aplikácie ho nepoznajú |
 | `{column_break}` | vynúti začiatok nového stĺpca na desktope (na mobile sa ignoruje) |
 | `{x_hidden: 1}` | pieseň zostane v priečinku, ale nezobrazí sa v menu |
 | riadok len s akordmi `[C][F][G]` | predohra/medzihra, zobrazí sa len keď sú akordy zapnuté |
